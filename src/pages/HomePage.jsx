@@ -258,7 +258,7 @@ export default function HomePage() {
                   : { clipPath: 'inset(0 100% 0 0)', opacity: 0.25 }
               }
               transition={{ duration: 0.85, delay: 0.65, ease: CAMBUUR_EASE }}
-              className="font-marker pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[58%] -rotate-6 text-[var(--color-primary-flame)] text-[6.4rem] min-[390px]:text-[7.8rem] sm:text-[12.5rem] lg:text-[17rem] xl:text-[20.5rem] leading-none tracking-tight whitespace-nowrap drop-shadow-[0_12px_40px_rgba(254,90,0,0.45)]"
+              className="font-marker pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[58%] -rotate-6 px-8 sm:px-14 py-4 text-[var(--color-primary-flame)] text-[5.2rem] min-[375px]:text-[6rem] min-[430px]:text-[6.8rem] sm:text-[11.5rem] lg:text-[16rem] xl:text-[19rem] leading-none tracking-normal whitespace-nowrap drop-shadow-[0_12px_40px_rgba(254,90,0,0.45)]"
             >
               2027
             </motion.span>

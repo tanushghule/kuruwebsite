@@ -195,3 +195,174 @@ html.light .bg-blueprint-grid {
     transparent 14px
   );
 }
+
+/* ============================================================================
+   CAMBUUR-INSPIRED HOME PAGE TYPOGRAPHY & ANIMATION UTILITIES
+   (Scoped classes so other pages remain completely untouched)
+============================================================================ */
+.font-display-tall {
+  font-family: 'Anton', 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.88;
+}
+
+.font-display-condensed {
+  font-family: 'Barlow Condensed', 'Anton', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 0.94;
+}
+
+.font-marker {
+  font-family: 'Permanent Marker', cursive;
+  line-height: 1.05;
+}
+
+/* Preloader Logo Heartbeat Pulse */
+@keyframes kuruLogoBeat {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 18px rgba(254, 90, 0, 0.45));
+  }
+  28% {
+    transform: scale(1.11);
+    filter: drop-shadow(0 0 42px rgba(254, 90, 0, 0.9));
+  }
+  44% {
+    transform: scale(1.02);
+    filter: drop-shadow(0 0 22px rgba(254, 90, 0, 0.55));
+  }
+  62% {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 36px rgba(250, 173, 54, 0.85));
+  }
+}
+
+.animate-kuru-beat {
+  animation: kuruLogoBeat 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* SVG Stroke Reveal for Preloader & Hero */
+@keyframes kuruStrokeDraw {
+  0% {
+    stroke-dashoffset: 680;
+    fill-opacity: 0;
+  }
+  65% {
+    stroke-dashoffset: 0;
+    fill-opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}
+
+.kuru-stroke-text {
+  stroke-dasharray: 680;
+  stroke-dashoffset: 680;
+  fill-opacity: 0;
+  animation: kuruStrokeDraw 1.5s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+
+@keyframes kuruRingDraw {
+  0% {
+    stroke-dashoffset: 565;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.kuru-ring-draw {
+  stroke-dasharray: 565;
+  stroke-dashoffset: 565;
+  animation: kuruRingDraw 1.85s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+/* Cambuur-style Sharp Button Vertical Slot-Roll Micro-interaction */
+.kuru-slot-btn {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0px;
+}
+
+.kuru-slot-btn .kuru-slot-track {
+  display: inline-flex;
+  flex-direction: column;
+  height: 1.25em;
+  line-height: 1.25em;
+  overflow: hidden;
+}
+
+.kuru-slot-btn .kuru-slot-inner {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.38s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.kuru-slot-btn:hover .kuru-slot-inner {
+  transform: translateY(-50%);
+}
+
+/* Cambuur-style Diagonal Arrow Swap on Hover */
+.kuru-arrow-swap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.kuru-arrow-swap > svg {
+  grid-area: 1 / 1;
+  transition: transform 0.42s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.kuru-arrow-swap > svg:last-child {
+  transform: translate(-115%, 115%);
+}
+
+.group:hover .kuru-arrow-swap > svg:first-child,
+.kuru-arrow-parent:hover .kuru-arrow-swap > svg:first-child {
+  transform: translate(115%, -115%);
+}
+
+.group:hover .kuru-arrow-swap > svg:last-child,
+.kuru-arrow-parent:hover .kuru-arrow-swap > svg:last-child {
+  transform: translate(0, 0);
+}
+
+/* Category pill upward fill on card hover (Cambuur style) */
+.kuru-pill-fill {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.kuru-pill-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-primary-flame);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.35s cubic-bezier(0.33, 1, 0.68, 1);
+  z-index: -1;
+}
+
+.group:hover .kuru-pill-fill::before {
+  transform: scaleY(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-kuru-beat,
+  .kuru-stroke-text,
+  .kuru-ring-draw {
+    animation: none !important;
+  }
+  .kuru-stroke-text {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}

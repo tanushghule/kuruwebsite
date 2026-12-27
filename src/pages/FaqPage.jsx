@@ -1,95 +1,81 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  HelpCircle,
-  Search,
-  ChevronDown,
-  Mail,
-  ArrowRight,
-  ThumbsUp,
-  MessageSquare,
-  ShieldAlert,
-} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Search, Plus, Minus, ArrowUpRight, Mail } from 'lucide-react';
 import { FAQ_DATA } from '../data/websiteContent';
+import { ArchitecturalBackdrop } from '../components/GalleryPlayMotion';
 import { cn } from '../utils/cn';
+
+const CATEGORIES = [
+  { id: 'all', label: 'All Questions' },
+  { id: 'general', label: 'General & Overview' },
+  { id: 'registrations', label: 'Registrations & Teams' },
+  { id: 'hospitality', label: 'Stay & Hospitality' },
+  { id: 'rulebooks', label: 'Rules & Officiating' },
+  { id: 'security', label: 'Security & Campus' },
+];
 
 export default function FaqPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedId, setExpandedId] = useState('faq-1');
 
-  const categories = [
-    { id: 'all', label: 'All Questions' },
-    { id: 'general', label: 'General & Overview' },
-    { id: 'registrations', label: 'Registrations & Teams' },
-    { id: 'hospitality', label: 'Stay & Hospitality' },
-    { id: 'rulebooks', label: 'Rules & Officiating' },
-    { id: 'security', label: 'Security & Campus' },
-  ];
-
   const filteredFaqs = FAQ_DATA.filter((item) => {
     const matchesCat =
       selectedCategory === 'all' || item.category === selectedCategory;
+    const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
-      item.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.answer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.categoryLabel.toLowerCase().includes(searchQuery.toLowerCase());
+      !q ||
+      item.question.toLowerCase().includes(q) ||
+      item.answer.toLowerCase().includes(q) ||
+      item.categoryLabel.toLowerCase().includes(q);
     return matchesCat && matchesSearch;
   });
 
-  const toggleAccordion = (id) => {
-    setExpandedId((prev) => (prev === id ? null : id));
-  };
-
   return (
-    <div className="w-full min-h-screen bg-[#09090B] text-white flex flex-col">
-      {/* =========================================================================
-           1. HERO BANNER
-           ========================================================================= */}
-      <section className="relative w-full py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-white/10 bg-blueprint-grid">
-        <div className="max-w-5xl mx-auto flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-mono tracking-widest uppercase text-white/80 mb-4">
-            <span className="h-2 w-2 rounded-full bg-sky-400 animate-pulse" />
-            <span>KNOWLEDGE BASE • RULES, STAY, & ELIGIBILITY</span>
+    <div className="w-full min-h-screen bg-[#09090B] text-white flex flex-col pt-24 sm:pt-28 relative overflow-x-clip">
+      <ArchitecturalBackdrop glowPosition="top" />
+
+      {/* 1. GALLERY PLAY EDITORIAL HEADER (Strictly Kurukshetra Colors — Zero Blue) */}
+      <section className="relative z-10 w-full px-[5%] pb-12 border-b border-white/10">
+        <div className="max-w-5xl mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+          <div>
+            <span className="font-gp-mono text-[11px] sm:text-xs text-[var(--color-primary-flame)] block mb-3">
+              KNOWLEDGE BASE • RULES, STAY &amp; ELIGIBILITY
+            </span>
+            <h1 className="font-gp-display text-5xl sm:text-7xl lg:text-8xl text-white leading-[0.88]">
+              F<span className="text-[var(--color-primary-flame)]">A</span>Q
+            </h1>
+            <p className="mt-4 text-sm sm:text-base text-white/70 font-light max-w-xl leading-relaxed">
+              Everything you need to know about team registrations, student eligibility, campus accommodation, sports rules, and festival access.
+            </p>
           </div>
 
-          <h1 className="font-horizon text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white">
-            FREQUENTLY ASKED <span className="text-sky-400">QUESTIONS</span>
-          </h1>
-
-          <p className="max-w-xl text-sm sm:text-base text-white/70 mt-3 leading-relaxed">
-            Everything you need to know about team registrations, student eligibility, campus accommodation, sports rules, and festival access.
-          </p>
-
-          {/* Search Bar */}
-          <div className="relative w-full max-w-md mt-8">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+          <div className="w-full lg:w-80 relative">
+            <Search className="w-4 h-4 text-[var(--color-primary-flame)] absolute left-0 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search questions (e.g. Cleats, Lodging, ID card)..."
-              className="w-full rounded-xl border border-white/15 bg-white/5 py-2.5 pl-10 pr-4 text-xs sm:text-sm text-white placeholder-white/40 focus:outline-none focus:border-sky-400 transition"
+              placeholder="Search cleats, lodging, ID card..."
+              style={{ paddingLeft: '1.85rem' }}
+              className="gp-input-underline"
             />
           </div>
         </div>
-      </section>
 
-      {/* =========================================================================
-           2. CATEGORY FILTER BAR
-           ========================================================================= */}
-      <section className="w-full border-b border-white/10 bg-[#0C0C10] py-3 px-4 sticky top-16 sm:top-20 z-30 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-          {categories.map((cat) => (
+        {/* Category Filter Tabs */}
+        <div className="max-w-5xl mx-auto mt-8 flex flex-wrap items-center gap-2">
+          {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
               type="button"
               onClick={() => setSelectedCategory(cat.id)}
               className={cn(
-                'rounded-xl px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider transition shrink-0 font-bold',
+                'shrink-0 rounded-[4px] px-4 py-2 text-xs font-gp-mono border transition',
                 selectedCategory === cat.id
-                  ? 'bg-sky-400 text-black shadow-[0_0_15px_rgba(56,189,248,0.5)]'
-                  : 'bg-white/5 text-white/70 hover:bg-white/10 border border-white/10'
+                  ? 'bg-[var(--color-primary-flame)] border-[var(--color-primary-flame)] text-white'
+                  : 'bg-white/[0.03] border-white/15 text-white/70 hover:text-white hover:border-white/40'
               )}
             >
               {cat.label}
@@ -98,98 +84,104 @@ export default function FaqPage() {
         </div>
       </section>
 
-      {/* =========================================================================
-           3. ACCORDION FAQ LIST
-           ========================================================================= */}
-      <main className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-12 sm:py-16 flex flex-col gap-4">
-        {filteredFaqs.map((faq) => {
-          const isExpanded = expandedId === faq.id;
-
-          return (
-            <div
-              key={faq.id}
-              className={cn(
-                'rounded-2xl border transition overflow-hidden',
-                isExpanded
-                  ? 'border-sky-400/50 bg-white/[0.04] shadow-lg'
-                  : 'border-white/10 bg-white/[0.02] hover:border-white/20'
-              )}
-            >
+      {/* 2. GALLERY PLAY LIGHT STONE ACCORDION SECTION (#EAE7E1 + #09090B + #FE5A00) */}
+      <section className="relative z-10 w-full bg-[#EAE7E1] text-[#09090B] py-14 sm:py-20 px-[5%] flex-1">
+        <div className="max-w-5xl mx-auto">
+          {filteredFaqs.length === 0 ? (
+            <div className="py-16 text-center border-y border-black/15">
+              <p className="text-lg font-medium text-[#09090B]">
+                No questions matched &ldquo;{searchQuery}&rdquo;
+              </p>
               <button
                 type="button"
-                onClick={() => toggleAccordion(faq.id)}
-                className="w-full text-left p-5 flex items-center justify-between gap-4 transition"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedCategory('all');
+                }}
+                className="gp-btn gp-btn-dark mt-5 text-xs"
               >
-                <div className="flex items-start gap-3 min-w-0">
-                  <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-mono text-sky-400 shrink-0 mt-0.5 font-bold">
-                    {faq.categoryLabel}
-                  </span>
-                  <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
-                    {faq.question}
-                  </h3>
-                </div>
-
-                <div
-                  className={cn(
-                    'h-7 w-7 rounded-lg bg-white/10 flex items-center justify-center shrink-0 transition-transform duration-200',
-                    isExpanded ? 'rotate-180 bg-sky-400 text-black' : 'text-white'
-                  )}
-                >
-                  <ChevronDown className="w-4 h-4" />
-                </div>
+                Reset Search
               </button>
-
-              {isExpanded && (
-                <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-white/75 leading-relaxed border-t border-white/5">
-                  <p>{faq.answer}</p>
-
-                  <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/40">
-                    <span>WAS THIS HELPFUL?</span>
+            </div>
+          ) : (
+            <div className="border-t border-black/20">
+              {filteredFaqs.map((faq, idx) => {
+                const isOpen = expandedId === faq.id;
+                return (
+                  <div
+                    key={faq.id}
+                    className="border-b border-black/20 transition-colors"
+                  >
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 rounded-md bg-white/5 hover:bg-white/10 px-2.5 py-1 text-white/70 hover:text-white transition"
+                      onClick={() => setExpandedId(isOpen ? null : faq.id)}
+                      className="w-full py-6 sm:py-7 text-left flex items-start sm:items-center justify-between gap-5 group"
                     >
-                      <ThumbsUp className="w-3 h-3 text-sky-400" />
-                      <span>Yes (Helpful)</span>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 min-w-0">
+                        <span className="font-gp-mono text-[10px] text-[var(--color-primary-flame)] shrink-0">
+                          {String(idx + 1).padStart(2, '0')} • {faq.categoryLabel}
+                        </span>
+                        <h2 className="text-lg sm:text-2xl font-semibold text-[#09090B] group-hover:text-[var(--color-primary-flame)] transition-colors leading-snug">
+                          {faq.question}
+                        </h2>
+                      </div>
+
+                      <span
+                        className={cn(
+                          'h-9 w-9 shrink-0 rounded-[4px] border flex items-center justify-center transition-all',
+                          isOpen
+                            ? 'bg-[var(--color-primary-flame)] border-[var(--color-primary-flame)] text-white'
+                            : 'border-black/25 text-[#09090B] group-hover:border-[var(--color-primary-flame)] group-hover:text-[var(--color-primary-flame)]'
+                        )}
+                      >
+                        {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                      </span>
                     </button>
+
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                          className="overflow-hidden"
+                        >
+                          <div className="pb-7 sm:pl-24 max-w-3xl text-sm sm:text-base text-[#09090B]/80 font-normal leading-relaxed">
+                            {faq.answer}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
-                </div>
-              )}
+                );
+              })}
             </div>
-          );
-        })}
+          )}
 
-        {filteredFaqs.length === 0 && (
-          <div className="py-20 text-center text-white/40 text-sm font-mono">
-            No FAQ entries found for &quot;{searchQuery}&quot;.
-          </div>
-        )}
-
-        {/* Still have questions banner */}
-        <div className="mt-12 p-8 rounded-3xl border border-white/15 bg-gradient-to-r from-white/[0.03] to-[var(--color-primary-flame)]/10 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-2xl bg-[var(--color-primary-flame)]/20 border border-[var(--color-primary-flame)]/40 flex items-center justify-center text-[var(--color-primary-flame)] shrink-0">
-              <MessageSquare className="w-6 h-6" />
-            </div>
+          {/* Bottom Direct Support CTA */}
+          <div className="mt-14 rounded-[8px] bg-[#09090B] text-white p-7 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div>
-              <h4 className="font-horizon text-lg font-bold text-white">
-                Still have a question?
-              </h4>
-              <p className="text-xs text-white/60 mt-1">
-                Leave a direct note in the War Room for the Kurukshetra Council desk.
-              </p>
+              <span className="font-gp-mono text-[10px] text-[var(--color-primary-flame)] block mb-1.5">
+                STILL HAVE QUESTIONS?
+              </span>
+              <h3 className="font-gp-display text-2xl sm:text-4xl text-white">
+                REACH OUR CONTINGENT DESK
+              </h3>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link to="/contact" className="gp-btn gp-btn-flame text-xs sm:text-sm">
+                <Mail className="w-4 h-4" />
+                <span>Contact Team</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+              <Link to="/register" className="gp-btn gp-btn-outline text-xs sm:text-sm">
+                <span>Register Now</span>
+              </Link>
             </div>
           </div>
-
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary-flame)] hover:bg-[#ea5401] px-5 py-3 text-xs font-mono font-bold uppercase tracking-wider text-white shadow-lg transition shrink-0"
-          >
-            <span>War Room Note</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
         </div>
-      </main>
+      </section>
     </div>
   );
 }

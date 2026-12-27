@@ -57,7 +57,7 @@ function MemberCard({ person, showRole = true }) {
 
 export default function CommitteePage() {
   return (
-    <div className="w-full min-h-screen bg-[#09090B] text-white flex flex-col">
+    <div className="w-full min-h-screen bg-[#09090B] text-white flex flex-col pt-20 sm:pt-24">
       {/* =========================================================================
            1. HERO BANNER
            ========================================================================= */}

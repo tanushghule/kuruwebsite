@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
+  /* Strict FLAME Kurukshetra Brand Palette */
   --color-primary-flame: #FE5A00;
   --color-primary-black: #09090B;
   --color-primary-white: #FFFFFF;
-  --font-header-horizon: 'Poppins', sans-serif;
-  --font-header-horizon-outlined: 'Poppins', sans-serif;
-  --font-header-spartan: 'Poppins', sans-serif;
-  --font-body-dm-sans: 'Poppins', sans-serif;
+  --color-stone-light: #EAE7E1;
+  --color-surface-dark: #121216;
+  --color-surface-card: #16161B;
 
   /* Secondary & Tertiary Brand Accents */
   --color-burnt-orange: #EA5401;
@@ -19,6 +19,15 @@
   --color-amber-glow: #F58A2C;
   --color-accent-dark-orange: #D84629;
   --color-accent-yellow: #FAAD36;
+
+  /* Unified Gallery Play-inspired Typography Tokens */
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Space Grotesk', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-header-horizon: 'Space Grotesk', sans-serif;
+  --font-header-horizon-outlined: 'Space Grotesk', sans-serif;
+  --font-header-spartan: 'Space Grotesk', sans-serif;
+  --font-body-dm-sans: 'Space Grotesk', sans-serif;
 }
 
 /* Global Dynamic Box-Sizing & Zero Horizontal Overflow Lock */
@@ -45,125 +54,194 @@ html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
   font-size: 16px;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Space Grotesk', sans-serif;
 }
 
 body {
   background-color: var(--color-primary-black);
   color: var(--color-primary-white);
-  font-family: 'Poppins', sans-serif;
-  font-weight: 400;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 300;
   font-size: 0.95rem;
-  line-height: 1.65;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 @media (min-width: 640px) {
   body {
     font-size: 1rem;
-    line-height: 1.68;
   }
 }
 
-html.light body {
-  background-color: #F4F1E8;
-  color: #0E111D;
-}
-
-/* Wide Bold Poppins display typography for Hero & Section Titles */
-.font-horizon {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 800;
-  letter-spacing: 0.025em;
-  overflow-wrap: normal;
-  word-break: normal;
+/* Gallery Play Editorial Display Typography */
+.font-horizon,
+.font-gp-display {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+  text-transform: uppercase;
 }
 
 .font-horizon-wide {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 900;
-  letter-spacing: 0.045em;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.88;
   text-transform: uppercase;
-  overflow-wrap: normal;
-  word-break: normal;
 }
 
-@media (max-width: 639px) {
-  .font-horizon {
-    letter-spacing: 0.015em;
+.font-gp-editorial {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.font-gp-mono {
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Gallery Play Signature Button System */
+.gp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border-radius: 4px;
+  padding: 16px 28px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1;
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gp-btn-primary {
+  background-color: #FFFFFF;
+  color: #09090B;
+  border: 1px solid #FFFFFF;
+}
+
+.gp-btn-primary:hover {
+  background-color: var(--color-primary-flame);
+  color: #FFFFFF;
+  border-color: var(--color-primary-flame);
+}
+
+.gp-btn-flame {
+  background-color: var(--color-primary-flame);
+  color: #FFFFFF;
+  border: 1px solid var(--color-primary-flame);
+}
+
+.gp-btn-flame:hover {
+  background-color: #FFFFFF;
+  color: #09090B;
+  border-color: #FFFFFF;
+}
+
+.gp-btn-outline {
+  background-color: rgba(255, 255, 255, 0.04);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(18px);
+}
+
+.gp-btn-outline:hover {
+  background-color: #FFFFFF;
+  color: #09090B;
+  border-color: #FFFFFF;
+}
+
+.gp-btn-dark {
+  background-color: #09090B;
+  color: #FFFFFF;
+  border: 1px solid #09090B;
+}
+
+.gp-btn-dark:hover {
+  background-color: var(--color-primary-flame);
+  color: #FFFFFF;
+  border-color: var(--color-primary-flame);
+}
+
+/* Gallery Play Shimmer Preloader Keyframe */
+@keyframes gpShimmerSweep {
+  0% {
+    background-position: -200% 0;
   }
-  .font-horizon-wide {
-    letter-spacing: 0.025em;
+  100% {
+    background-position: 200% 0;
   }
 }
 
-.font-horizon-outlined {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  -webkit-text-stroke: 1.5px currentColor;
+.gp-shimmer-text {
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.25) 0%,
+    rgba(255, 255, 255, 0.98) 38%,
+    #FE5A00 50%,
+    #FAAD36 58%,
+    rgba(255, 255, 255, 0.25) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
+  animation: gpShimmerSweep 2s linear infinite;
 }
 
-/* Route du Rhum Inspired Structural & UI Utilities (Kurukshetra Palette) */
-.rdr-trait {
-  display: inline-block;
-  width: 54px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--color-primary-flame);
-  transform: skewX(-20deg);
+/* Architectural Vertical Hairline Grid (Gallery Play signature motif) */
+.gp-arch-grid {
+  background-image: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.07) 1px,
+    transparent 1px
+  );
+  background-size: 20% 100%;
 }
 
-.rdr-trait-white {
-  display: inline-block;
-  width: 54px;
-  height: 6px;
-  border-radius: 3px;
-  background: #FFFFFF;
-  transform: skewX(-20deg);
+/* Underline-only Gallery Play Input */
+.gp-input-underline {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 14px 2px;
+  color: #FFFFFF;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  transition: border-color 0.25s ease;
 }
 
+.gp-input-underline:focus {
+  outline: none;
+  border-bottom-color: var(--color-primary-flame);
+}
+
+.gp-input-underline::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+/* Legacy helpers kept for compatibility with untouched OC cards */
 .rdr-card {
-  border-radius: 28px 4px 18px 4px;
+  border-radius: 16px;
 }
 
 .rdr-card-sm {
-  border-radius: 18px 3px 14px 3px;
-}
-
-@media (max-width: 639px) {
-  .rdr-card {
-    border-radius: 20px 3px 14px 3px;
-  }
-  .rdr-card-sm {
-    border-radius: 14px 3px 10px 3px;
-  }
+  border-radius: 10px;
 }
 
 .rdr-btn {
-  border-radius: 12px 3px 12px 3px;
+  border-radius: 4px;
 }
 
-.rdr-skew-stat {
-  transform: skewX(-12deg);
-  border-radius: 6px 2px 6px 2px;
-}
-
-.rdr-skew-stat > * {
-  transform: skewX(12deg);
-}
-
-@media (max-width: 639px) {
-  .rdr-skew-stat {
-    transform: skewX(-6deg);
-  }
-  .rdr-skew-stat > * {
-    transform: skewX(6deg);
-  }
-}
-
-/* Hide scrollbars on any scroll container */
+/* Hide scrollbars on horizontal scroll tracks */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -172,197 +250,27 @@ html.light body {
   scrollbar-width: none;
 }
 
-/* Subtle section texture patterns */
+/* Blueprint subtle background */
 .bg-blueprint-grid {
-  background-size: 44px 44px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
 }
 
-html.light .bg-blueprint-grid {
-  background-image: 
-    linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+/* 3D Rotating Events Carousel helper */
+.gp-3d-scene {
+  perspective: 1150px;
+  perspective-origin: 50% 50%;
 }
 
-.bg-diagonal-stripes {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.06) 0px,
-    rgba(255, 255, 255, 0.06) 1px,
-    transparent 1px,
-    transparent 14px
-  );
-}
-
-/* ============================================================================
-   CAMBUUR-INSPIRED HOME PAGE TYPOGRAPHY & ANIMATION UTILITIES
-   (Scoped classes so other pages remain completely untouched)
-============================================================================ */
-.font-display-tall {
-  font-family: 'Anton', 'Barlow Condensed', sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  line-height: 0.88;
-}
-
-.font-display-condensed {
-  font-family: 'Barlow Condensed', 'Anton', sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  line-height: 0.94;
-}
-
-.font-marker {
-  font-family: 'Permanent Marker', cursive;
-  line-height: 1.05;
-}
-
-/* Preloader Logo Heartbeat Pulse */
-@keyframes kuruLogoBeat {
-  0%, 100% {
-    transform: scale(1);
-    filter: drop-shadow(0 0 18px rgba(254, 90, 0, 0.45));
-  }
-  28% {
-    transform: scale(1.11);
-    filter: drop-shadow(0 0 42px rgba(254, 90, 0, 0.9));
-  }
-  44% {
-    transform: scale(1.02);
-    filter: drop-shadow(0 0 22px rgba(254, 90, 0, 0.55));
-  }
-  62% {
-    transform: scale(1.08);
-    filter: drop-shadow(0 0 36px rgba(250, 173, 54, 0.85));
-  }
-}
-
-.animate-kuru-beat {
-  animation: kuruLogoBeat 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-/* SVG Stroke Reveal for Preloader & Hero */
-@keyframes kuruStrokeDraw {
-  0% {
-    stroke-dashoffset: 680;
-    fill-opacity: 0;
-  }
-  65% {
-    stroke-dashoffset: 0;
-    fill-opacity: 0;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    fill-opacity: 1;
-  }
-}
-
-.kuru-stroke-text {
-  stroke-dasharray: 680;
-  stroke-dashoffset: 680;
-  fill-opacity: 0;
-  animation: kuruStrokeDraw 1.5s cubic-bezier(0.33, 1, 0.68, 1) forwards;
-}
-
-@keyframes kuruRingDraw {
-  0% {
-    stroke-dashoffset: 565;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-.kuru-ring-draw {
-  stroke-dasharray: 565;
-  stroke-dashoffset: 565;
-  animation: kuruRingDraw 1.85s cubic-bezier(0.65, 0, 0.35, 1) forwards;
-}
-
-/* Cambuur-style Sharp Button Vertical Slot-Roll Micro-interaction */
-.kuru-slot-btn {
-  position: relative;
-  overflow: hidden;
-  border-radius: 0px;
-}
-
-.kuru-slot-btn .kuru-slot-track {
-  display: inline-flex;
-  flex-direction: column;
-  height: 1.25em;
-  line-height: 1.25em;
-  overflow: hidden;
-}
-
-.kuru-slot-btn .kuru-slot-inner {
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.38s cubic-bezier(0.33, 1, 0.68, 1);
-}
-
-.kuru-slot-btn:hover .kuru-slot-inner {
-  transform: translateY(-50%);
-}
-
-/* Cambuur-style Diagonal Arrow Swap on Hover */
-.kuru-arrow-swap {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  overflow: hidden;
-}
-
-.kuru-arrow-swap > svg {
-  grid-area: 1 / 1;
-  transition: transform 0.42s cubic-bezier(0.6, 0, 0.2, 1);
-}
-
-.kuru-arrow-swap > svg:last-child {
-  transform: translate(-115%, 115%);
-}
-
-.group:hover .kuru-arrow-swap > svg:first-child,
-.kuru-arrow-parent:hover .kuru-arrow-swap > svg:first-child {
-  transform: translate(115%, -115%);
-}
-
-.group:hover .kuru-arrow-swap > svg:last-child,
-.kuru-arrow-parent:hover .kuru-arrow-swap > svg:last-child {
-  transform: translate(0, 0);
-}
-
-/* Category pill upward fill on card hover (Cambuur style) */
-.kuru-pill-fill {
-  position: relative;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.kuru-pill-fill::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--color-primary-flame);
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 0.35s cubic-bezier(0.33, 1, 0.68, 1);
-  z-index: -1;
-}
-
-.group:hover .kuru-pill-fill::before {
-  transform: scaleY(1);
+.gp-3d-ring {
+  transform-style: preserve-3d;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-kuru-beat,
-  .kuru-stroke-text,
-  .kuru-ring-draw {
+  .gp-shimmer-text {
     animation: none !important;
-  }
-  .kuru-stroke-text {
-    stroke-dashoffset: 0;
-    fill-opacity: 1;
+    color: #FFFFFF;
   }
 }

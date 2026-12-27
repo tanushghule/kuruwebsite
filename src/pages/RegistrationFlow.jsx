@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   UserPlus,
@@ -26,6 +26,7 @@ import { cn } from '../utils/cn';
  */
 export default function RegistrationFlow({ onRegisterSuccess }) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -35,8 +36,15 @@ export default function RegistrationFlow({ onRegisterSuccess }) {
     university: '',
     uniId: 'flame',
     sportCategory: 'SPORTS',
-    eventId: 'football',
+    eventId: searchParams.get('event') || 'football',
   });
+
+  useEffect(() => {
+    const paramEvent = searchParams.get('event');
+    if (paramEvent && SCHEDULE_EVENTS.some((ev) => ev.id === paramEvent)) {
+      setForm((prev) => ({ ...prev, eventId: paramEvent }));
+    }
+  }, [searchParams]);
 
   // Roster array: each member has a Captain/POC slider (`isCaptain`).
   // Only members with `isCaptain === true` require email & phone!
@@ -139,9 +147,9 @@ export default function RegistrationFlow({ onRegisterSuccess }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-zinc-900 dark:bg-[var(--color-primary-black)] dark:text-[var(--color-primary-white)] bg-blueprint-grid py-6 sm:py-12 px-3 sm:px-6 lg:px-8 pb-24">
+    <div className="min-h-screen bg-[#09090B] text-white gp-arch-grid pt-24 sm:pt-28 px-4 sm:px-6 lg:px-8 pb-24">
       <div className="max-w-4xl mx-auto">
-        <div className="rounded-2xl sm:rounded-3xl border border-white/15 bg-[#09090B] text-white p-5 sm:p-10 shadow-2xl space-y-5 sm:space-y-6">
+        <div className="rounded-[8px] border border-white/15 bg-[#0E0E12]/95 backdrop-blur-xl text-white p-5 sm:p-10 shadow-2xl space-y-5 sm:space-y-6">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-primary-flame)]/40 bg-[var(--color-primary-flame)]/15 px-3.5 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-widest text-[var(--color-primary-flame)]">
             <UserPlus className="w-3.5 h-3.5" />
             <span>Official Team &amp; Contingent Registration • 22nd–26th Jan 2027</span>

@@ -189,7 +189,7 @@ export default function ContactPage() {
   return (
     <div
       id="hero"
-      className="min-h-screen bg-[#09090B] text-white pb-16 sm:pb-0 transition-colors duration-300"
+      className="min-h-screen bg-[#09090B] text-white pt-20 sm:pt-24 pb-16 sm:pb-0 transition-colors duration-300"
     >
       {/* 1. ACETERNITY CONTACT WITH DITHER IMAGE HERO + INTERACTIVE WAR ROOM NOTE */}
       <ContactWithDitherImage brochureUrl="/kuru-general-brochure.pdf" />

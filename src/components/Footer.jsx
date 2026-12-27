@@ -1,168 +1,116 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, FileText } from 'lucide-react';
 import KurukshetraLogo from './KurukshetraLogo';
 
 export default function Footer() {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <footer className="w-full border-t border-white/10 bg-[#070709] text-white/80 transition-colors">
-      {/* Top Banner Grid Info */}
-      <div className="border-b border-white/10 bg-black/60 px-4 py-4 text-xs tracking-wider text-white/60 uppercase font-medium">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-2 text-[var(--color-primary-flame)] font-bold">
-              <span className="h-2 w-2 rounded-full bg-[var(--color-primary-flame)]" />
-              OFFICIAL FESTIVAL PORTAL • 22ND–26TH JANUARY 2027
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5">
-              FLAME UNIVERSITY CAMPUS
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="text-white/40">EST. 2008</span>
-            <span className="text-[var(--color-primary-flame)]">•</span>
-            <span>19TH EDITION • PREMIER COLLEGIATE FEST</span>
-          </div>
-        </div>
-      </div>
+    <footer className="relative w-full bg-[#09090B] text-white border-t border-white/10 overflow-hidden">
+      {/* Subtle architectural hairline vertical grid + ambient flame thermal glow */}
+      <div className="pointer-events-none absolute inset-0 gp-arch-grid opacity-55" aria-hidden="true" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 -bottom-24 -translate-x-1/2 h-64 w-[min(90vw,640px)] rounded-full opacity-25 blur-[100px]"
+        style={{
+          background: 'radial-gradient(circle, #FE5A00 0%, #FAAD36 45%, transparent 72%)',
+        }}
+      />
 
-      {/* Main Footer Links & Information */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
-          {/* Brand Col */}
-          <div className="lg:col-span-2 flex flex-col gap-4">
-            <Link to="/" className="flex items-center gap-3.5 group">
-              <div className="relative flex shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-105">
-                <KurukshetraLogo className="h-12 w-12 sm:h-14 sm:w-14" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-horizon text-base sm:text-xl font-black uppercase text-white tracking-wider whitespace-nowrap">
-                  FLAME <span className="text-[var(--color-primary-flame)]">KURUKSHETRA</span>
-                </span>
-                <span className="text-xs uppercase tracking-[0.2em] text-white/55 font-medium">
-                  The Conclave of Champions
-                </span>
-              </div>
-            </Link>
+      <div className="relative z-10 max-w-7xl mx-auto px-[5%] pt-16 sm:pt-24 pb-12 sm:pb-16 flex flex-col items-center text-center">
+        {/* Eyebrow */}
+        <span className="font-gp-mono text-[10px] sm:text-xs text-[var(--color-primary-flame)] mb-5">
+          FLAME UNIVERSITY • 22ND–26TH JANUARY 2027 • 19TH EDITION
+        </span>
 
-            <p className="text-sm text-white/65 leading-relaxed max-w-sm font-normal">
-              India&apos;s premier multi-disciplinary collegiate sports, cultural, and management events conclave. Over 50+ universities, 8,500+ collegiate athletes, and ₹10L+ in cash prizes across five intense championship days.
-            </p>
+        {/* Giant Centered Brand Wordmark (Gallery Play Footer Signature) */}
+        <button
+          type="button"
+          onClick={scrollToTop}
+          className="group flex flex-col items-center gap-4 focus:outline-none"
+          aria-label="Scroll to top"
+        >
+          <KurukshetraLogo className="h-14 w-14 sm:h-16 sm:w-16 transition-transform duration-500 group-hover:scale-105" />
+          <span className="font-gp-display text-[2.4rem] min-[390px]:text-[3rem] sm:text-[5.5rem] lg:text-[7.5rem] leading-[0.86] tracking-[-0.035em] text-white group-hover:text-[var(--color-primary-flame)] transition-colors duration-300">
+            FLAME <span className="italic font-light text-[var(--color-primary-flame)] group-hover:text-white transition-colors">KURUKSHETRA</span>
+          </span>
+        </button>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <a
-                href="/kuru-general-brochure.pdf"
-                download="FLAME_Kurukshetra_2027_General_Brochure.pdf"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition"
-              >
-                <FileText className="w-3.5 h-3.5 text-[var(--color-primary-flame)]" />
-                <span>DOWNLOAD BROCHURE</span>
-              </a>
-            </div>
-          </div>
+        {/* Primary Horizontal Nav Row */}
+        <nav
+          aria-label="Footer Navigation"
+          className="mt-10 sm:mt-14 flex flex-wrap items-center justify-center gap-x-6 sm:gap-x-9 gap-y-3 text-xs sm:text-sm text-white/75 font-normal"
+        >
+          <Link to="/" className="hover:text-white transition">
+            Home
+          </Link>
+          <Link to="/events" className="hover:text-white transition">
+            Events &amp; RNRs
+          </Link>
+          <Link to="/live-events" className="hover:text-[var(--color-primary-flame)] transition">
+            Live Scores
+          </Link>
+          <Link to="/committee" className="hover:text-white transition">
+            Organizing Committee
+          </Link>
+          <Link to="/faq" className="hover:text-white transition">
+            FAQ
+          </Link>
+          <Link to="/contact" className="hover:text-white transition">
+            Contact
+          </Link>
+          <Link
+            to="/register"
+            className="text-[var(--color-primary-flame)] hover:text-white font-medium inline-flex items-center gap-1 transition"
+          >
+            <span>Register</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </nav>
 
-          {/* Nav Links Column 1: Festival Arenas */}
-          <div className="flex flex-col gap-3">
-            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[var(--color-primary-flame)]">
-              Festival Arenas
-            </h4>
-            <ul className="flex flex-col gap-2.5 text-sm">
-              <li>
-                <Link to="/" className="text-white/70 hover:text-white transition flex items-center justify-between">
-                  <span>Home Overview</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/events" className="text-white/70 hover:text-white transition flex items-center justify-between">
-                  <span>All Events Directory</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/register" className="hover:text-white transition flex items-center justify-between font-bold text-[var(--color-primary-flame)]">
-                  <span>Register Contingent</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Nav Links Column 2: Archive & Community */}
-          <div className="flex flex-col gap-3">
-            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[var(--color-primary-flame)]">
-              Festival Hub
-            </h4>
-            <ul className="flex flex-col gap-2.5 text-sm">
-              <li>
-                <Link to="/committee" className="text-white/70 hover:text-white transition">
-                  Meet the OC
-                </Link>
-              </li>
-              <li>
-                <Link to="/blog" className="text-white/70 hover:text-white transition">
-                  Fest Stories &amp; News
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="text-white/70 hover:text-white transition">
-                  Contact &amp; War Room
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Nav Links Column 3: Social & Support */}
-          <div className="flex flex-col gap-3">
-            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[var(--color-primary-flame)]">
-              Connect &amp; Support
-            </h4>
-            <ul className="flex flex-col gap-2.5 text-sm">
-              <li>
-                <Link to="/faq" className="text-white/70 hover:text-white transition">
-                  Frequently Asked Questions
-                </Link>
-              </li>
-              <li>
-                <a
-                  href="https://www.instagram.com/flamekurukshetra"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white/70 hover:text-white transition"
-                >
-                  Instagram (@flamekurukshetra)
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.linkedin.com/in/flamekurukshetra2027/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white/70 hover:text-white transition"
-                >
-                  LinkedIn Official
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.youtube.com/@KurukshetraFLAME"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white/70 hover:text-white transition"
-                >
-                  YouTube (@KurukshetraFLAME)
-                </a>
-              </li>
-            </ul>
-          </div>
+        {/* Brochure & Social Row */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <a
+            href="/kuru-general-brochure.pdf"
+            download="FLAME_Kurukshetra_2027_General_Brochure.pdf"
+            className="inline-flex items-center gap-2 rounded-[4px] border border-white/20 bg-white/[0.04] hover:border-[var(--color-primary-flame)] hover:text-[var(--color-primary-flame)] px-4 py-2 text-xs font-gp-mono text-white/85 transition"
+          >
+            <FileText className="w-3.5 h-3.5 text-[var(--color-primary-flame)]" />
+            <span>Download Brochure</span>
+          </a>
+          <a
+            href="https://www.instagram.com/flamekurukshetra"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-[4px] border border-white/15 px-3.5 py-2 text-xs font-gp-mono text-white/65 hover:text-white hover:border-white/40 transition"
+          >
+            Instagram
+          </a>
+          <a
+            href="https://www.linkedin.com/in/flamekurukshetra2027/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-[4px] border border-white/15 px-3.5 py-2 text-xs font-gp-mono text-white/65 hover:text-white hover:border-white/40 transition"
+          >
+            LinkedIn
+          </a>
+          <a
+            href="https://www.youtube.com/@KurukshetraFLAME"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-[4px] border border-white/15 px-3.5 py-2 text-xs font-gp-mono text-white/65 hover:text-white hover:border-white/40 transition"
+          >
+            YouTube
+          </a>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
-          <div>
-            © 2027 FLAME University Kurukshetra (EST. 2008). All Rights Reserved.
-          </div>
-          <div className="flex items-center gap-6">
-            <span>FLAME UNIVERSITY CAMPUS • 22ND–26TH JANUARY 2027</span>
-          </div>
+        {/* Bottom Copyright Line */}
+        <div className="mt-10 pt-6 border-t border-white/10 w-full flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-gp-mono text-white/45">
+          <span>© 2027 FLAME KURUKSHETRA • EST. 2008</span>
+          <span>THE CONCLAVE OF CHAMPIONS • PUNE, INDIA</span>
         </div>
       </div>
     </footer>

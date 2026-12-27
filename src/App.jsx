@@ -171,7 +171,7 @@ export default function App() {
             {/* War Room / Contact Page */}
             <Route path="/contact" element={<ContactPage theme={theme} />} />
 
-            {/* Live Arena & Match Center */}
+            {/* Live Arena & Match Center (Public Hub + Top-Right Admin Studio) */}
             <Route
               path="/live-events"
               element={
@@ -179,6 +179,11 @@ export default function App() {
                   events={events}
                   universities={universities}
                   isAdmin={isAdmin}
+                  onToggleAdmin={toggleAdminRole}
+                  onUpdateEvent={handleUpdateEvent}
+                  onPublishMatches={(newMatches) =>
+                    setEvents((prev) => [...newMatches, ...prev])
+                  }
                 />
               }
             />

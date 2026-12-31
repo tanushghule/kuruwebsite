@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { motion, AnimatePresence, useInView, useScroll, useTransform } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, UserPlus, Radio } from 'lucide-react';
+import { ArrowUpRight, UserPlus, Radio, Search, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../utils/cn';
 import KurukshetraLogo from './KurukshetraLogo';
 
@@ -308,162 +308,167 @@ export function PinnedNarrativeStage({ countdown }) {
 }
 
 /**
- * 4. CONTINUOUS 3-ROW STACKED EVENTS SHOWCASE (ALL 35+ EVENTS, ZERO OVERLAP)
- * - NEVER pauses on hover; moving mouse over the tracks smoothly speeds them up!
- * - Zero tags below, zero "Cycle Next Set" button — ALL events live right in the 3 rows.
- * - Drag-safe click guard prevents accidental opens while gliding/scrolling.
+ * 4. 3D CIRCULAR ROTATABLE EVENTS CAROUSEL (Desktop & Mobile — ZERO Overlap!)
+ * - Mathematically spaced 3D circle (generous radius so adjacent cards never collide)
+ * - Continuous smooth rotation that speeds up on pointer hover + supports drag/swipe
+ * - Live Search Box with instant autocomplete matching & suggestions on every keystroke
+ * - Stationary click guard (< 5px delta) prevents accidental opens while spinning
  */
-function StackedMarqueeRow({ items, direction = 1, speedMultiplierRef, onSelectEvent }) {
-  const trackRef = useRef(null);
-  const offsetRef = useRef(0);
-  const pointerDownPos = useRef(null);
-
-  // Duplicate list for seamless infinite loop
-  const doubled = useMemo(() => [...items, ...items], [items]);
-
-  useEffect(() => {
-    let raf;
-    let last = performance.now();
-
-    const tick = (now) => {
-      const dt = Math.min(48, now - last) / 1000;
-      last = now;
-
-      const el = trackRef.current;
-      if (el) {
-        const halfWidth = el.scrollWidth / 2;
-        if (halfWidth > 0) {
-          const basePxPerSec = 36;
-          const mult = speedMultiplierRef.current || 1;
-          offsetRef.current += direction * basePxPerSec * mult * dt;
-
-          // Wrap seamlessly between -halfWidth and 0
-          if (offsetRef.current <= -halfWidth) {
-            offsetRef.current += halfWidth;
-          } else if (offsetRef.current > 0) {
-            offsetRef.current -= halfWidth;
-          }
-
-          el.style.transform = `translate3d(${offsetRef.current}px, 0, 0)`;
-        }
-      }
-      raf = requestAnimationFrame(tick);
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [direction, speedMultiplierRef, items.length]);
-
-  return (
-    <div className="w-full overflow-hidden py-1.5">
-      <div ref={trackRef} className="flex w-max gap-3 sm:gap-4 will-change-transform">
-        {doubled.map((ev, idx) => (
-          <div
-            key={`${ev.id}-${idx}`}
-            onPointerDown={(e) => {
-              pointerDownPos.current = { x: e.clientX, y: e.clientY };
-            }}
-            onPointerUp={(e) => {
-              if (!pointerDownPos.current) return;
-              const dx = Math.abs(e.clientX - pointerDownPos.current.x);
-              const dy = Math.abs(e.clientY - pointerDownPos.current.y);
-              pointerDownPos.current = null;
-              // Intentional click only (prevents accidental opens while gliding/dragging)
-              if (dx < 5 && dy < 5) {
-                onSelectEvent(ev.id);
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onSelectEvent(ev.id);
-              }
-            }}
-            className="group relative w-[185px] sm:w-[240px] lg:w-[270px] h-[135px] sm:h-[168px] lg:h-[185px] shrink-0 overflow-hidden rounded-[6px] border border-white/15 bg-[#121216] hover:border-[var(--color-primary-flame)] transition-colors duration-300 cursor-pointer select-none"
-          >
-            <img
-              src={ev.image}
-              alt={ev.name}
-              loading="lazy"
-              draggable={false}
-              className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(9,9,11,0.15) 0%, rgba(9,9,11,0.45) 50%, rgba(9,9,11,0.92) 100%)',
-              }}
-            />
-            <div className="absolute top-2.5 left-2.5">
-              <span className="inline-block rounded-[3px] bg-[#09090B]/80 backdrop-blur-sm border border-white/15 px-2 py-0.5 font-gp-mono text-[9px] text-[var(--color-primary-flame)]">
-                {ev.category}
-              </span>
-            </div>
-            <div className="absolute inset-x-0 bottom-0 p-3 sm:p-3.5 flex items-end justify-between gap-2">
-              <h3 className="font-gp-display text-sm sm:text-base lg:text-lg text-white group-hover:text-[var(--color-primary-flame)] transition-colors leading-[1.05] line-clamp-2">
-                {ev.name}
-              </h3>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[var(--color-primary-flame)] shrink-0 opacity-75 group-hover:opacity-100" />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export function EventsStackedShowcase({ events = [] }) {
   const navigate = useNavigate();
   const [selectedCat, setSelectedCat] = useState('all');
-  const speedMultiplierRef = useRef(1);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [rotationY, setRotationY] = useState(0);
+  const [windowWidth, setWindowWidth] = useState(
+    typeof window !== 'undefined' ? window.innerWidth : 1280
+  );
 
-  const filtered = useMemo(() => {
+  const speedMultRef = useRef(1);
+  const isDraggingRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragStartRotRef = useRef(0);
+  const pointerDownPosRef = useRef(null);
+  const searchBoxRef = useRef(null);
+
+  useEffect(() => {
+    const onResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Close suggestions dropdown on outside click
+  useEffect(() => {
+    const onOutside = (e) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  const isMobile = windowWidth < 768;
+
+  // Filtered events by category
+  const categoryFiltered = useMemo(() => {
     if (selectedCat === 'all') return events;
     return events.filter((e) => e.category === selectedCat);
   }, [events, selectedCat]);
 
-  // Split all events evenly across 3 non-overlapping stacked tracks
-  const [row1, row2, row3] = useMemo(() => {
-    if (filtered.length <= 6) {
-      return [filtered, filtered, []];
+  // Live autocomplete matches + smart suggestions as user types any letter
+  const { exactMatches, suggestions } = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) {
+      return { exactMatches: [], suggestions: events.slice(0, 5) };
     }
-    const r1 = [];
-    const r2 = [];
-    const r3 = [];
-    filtered.forEach((ev, idx) => {
-      if (idx % 3 === 0) r1.push(ev);
-      else if (idx % 3 === 1) r2.push(ev);
-      else r3.push(ev);
-    });
-    return [r1, r2, r3];
-  }, [filtered]);
+    const startsWith = [];
+    const contains = [];
+    for (const ev of events) {
+      const nameL = ev.name.toLowerCase();
+      const catL = (ev.categoryLabel || ev.category || '').toLowerCase();
+      const venueL = (ev.venue || '').toLowerCase();
+      if (nameL.startsWith(q)) {
+        startsWith.push(ev);
+      } else if (nameL.includes(q) || catL.includes(q) || venueL.includes(q)) {
+        contains.push(ev);
+      }
+    }
+    const matched = [...startsWith, ...contains];
+    // Related suggestions from same category if few matches
+    const matchedIds = new Set(matched.map((m) => m.id));
+    const relatedCat = matched[0]?.category;
+    const related = events
+      .filter((e) => !matchedIds.has(e.id) && (!relatedCat || e.category === relatedCat))
+      .slice(0, 3);
+    return { exactMatches: matched, suggestions: related };
+  }, [events, searchQuery]);
 
-  const handleMouseMove = (e) => {
+  // Events shown on the 3D circular ring (never more than slotCount so ZERO overlap!)
+  const maxSlots = isMobile ? 7 : 10;
+  const ringSource = searchQuery.trim() && exactMatches.length > 0 ? exactMatches : categoryFiltered;
+  const ringEvents = useMemo(() => {
+    if (ringSource.length === 0) return [];
+    return ringSource.slice(0, maxSlots);
+  }, [ringSource, maxSlots]);
+
+  const slotCount = Math.max(ringEvents.length, 1);
+  const angleStep = 360 / slotCount;
+
+  // Geometric radius guarantee: chord = 2 * R * sin(pi / N) > cardWidth + generous gap
+  const cardW = isMobile ? 132 : 184;
+  const cardH = isMobile ? 172 : 226;
+  const minGap = isMobile ? 36 : 74;
+  const computedRadius =
+    slotCount <= 2
+      ? isMobile
+        ? 160
+        : 260
+      : Math.ceil((cardW + minGap) / (2 * Math.sin(Math.PI / slotCount)));
+  const radius = Math.max(isMobile ? 205 : 400, Math.min(computedRadius, isMobile ? 260 : 520));
+
+  // Smooth continuous auto-rotation (NEVER stops on hover; speeds up with pointer!)
+  useEffect(() => {
+    let raf;
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(48, now - last) / 1000;
+      last = now;
+      if (!isDraggingRef.current) {
+        const degPerSec = (isMobile ? 12 : 14) * speedMultRef.current;
+        setRotationY((prev) => prev - degPerSec * dt);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [isMobile]);
+
+  const handleStageMouseMove = (e) => {
+    if (isDraggingRef.current) {
+      const dx = e.clientX - dragStartXRef.current;
+      setRotationY(dragStartRotRef.current + dx * 0.32);
+      return;
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / Math.max(rect.width, 1);
-    // Smoothly speeds up from 1.7x in the center to 2.9x near the edges — NEVER stops!
     const edgeFactor = Math.abs(relX - 0.5) * 2;
-    speedMultiplierRef.current = 1.7 + edgeFactor * 1.25;
+    speedMultRef.current = 1.65 + edgeFactor * 1.4;
   };
 
-  const handleMouseLeave = () => {
-    speedMultiplierRef.current = 1;
+  const handleStagePointerDown = (e) => {
+    isDraggingRef.current = true;
+    dragStartXRef.current = e.clientX;
+    dragStartRotRef.current = rotationY;
+    pointerDownPosRef.current = { x: e.clientX, y: e.clientY };
   };
 
-  const handleSelectEvent = (id) => {
+  const handleStagePointerUp = () => {
+    isDraggingRef.current = false;
+  };
+
+  const handleStageMouseLeave = () => {
+    isDraggingRef.current = false;
+    speedMultRef.current = 1;
+  };
+
+  const handleCardClick = (e, id) => {
+    if (pointerDownPosRef.current) {
+      const dx = Math.abs(e.clientX - pointerDownPosRef.current.x);
+      const dy = Math.abs(e.clientY - pointerDownPosRef.current.y);
+      if (dx > 6 || dy > 6) return;
+    }
     navigate(`/events?event=${id}`);
   };
 
   return (
     <div className="relative w-full">
-      {/* Category Filter Pills (Clean wrapping, zero bottom tags) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-[5%] mb-6 flex flex-wrap items-center justify-between gap-3">
+      {/* Top Controls: Category Filters + Live Search Box with Suggestions */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-[5%] mb-4 sm:mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        {/* Category Filter Pills */}
         <div className="flex flex-wrap items-center gap-2">
           {[
-            { id: 'all', label: `All Disciplines (${events.length})` },
+            { id: 'all', label: `All (${events.length})` },
             { id: 'sports', label: 'Sports' },
             { id: 'cultural', label: 'Cultural' },
             { id: 'management', label: 'Management' },
@@ -471,10 +476,13 @@ export function EventsStackedShowcase({ events = [] }) {
             <button
               key={cat.id}
               type="button"
-              onClick={() => setSelectedCat(cat.id)}
+              onClick={() => {
+                setSelectedCat(cat.id);
+                setSearchQuery('');
+              }}
               className={cn(
                 'rounded-[4px] px-3.5 py-2 text-[11px] sm:text-xs font-gp-mono transition-all duration-200 border',
-                selectedCat === cat.id
+                selectedCat === cat.id && !searchQuery
                   ? 'bg-[var(--color-primary-flame)] border-[var(--color-primary-flame)] text-white'
                   : 'bg-white/[0.03] border-white/15 text-white/70 hover:text-white hover:border-white/40'
               )}
@@ -483,41 +491,249 @@ export function EventsStackedShowcase({ events = [] }) {
             </button>
           ))}
         </div>
-        <span className="hidden md:inline font-gp-mono text-[10px] text-white/45">
-          HOVER TO ACCELERATE • CLICK ANY CARD FOR RNRs
-        </span>
+
+        {/* Live Search Box with Instant Autocomplete Matching & Suggestions */}
+        <div ref={searchBoxRef} className="relative w-full lg:w-[390px] z-40">
+          <div className="relative flex items-center">
+            <Search className="w-4 h-4 text-[var(--color-primary-flame)] absolute left-3.5 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onFocus={() => setSearchFocused(true)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchFocused(true);
+              }}
+              placeholder="Search any of 35+ events (e.g. Basket, Dance)..."
+              className="w-full rounded-[6px] border border-white/20 bg-[#121216] pl-10 pr-9 py-2.5 text-xs sm:text-sm text-white placeholder:text-white/45 focus:border-[var(--color-primary-flame)] focus:outline-none transition"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-2.5 p-1 text-white/50 hover:text-white"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* Instant Matching & Suggested Events Dropdown */}
+          <AnimatePresence>
+            {searchFocused && (
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 4 }}
+                transition={{ duration: 0.18 }}
+                className="absolute left-0 right-0 top-full mt-2 rounded-[8px] border border-white/15 bg-[#111116]/98 backdrop-blur-2xl shadow-[0_24px_70px_rgba(0,0,0,0.92)] overflow-hidden max-h-[340px] overflow-y-auto"
+              >
+                {searchQuery.trim() ? (
+                  <>
+                    <div className="px-3.5 py-2 border-b border-white/10 font-gp-mono text-[10px] text-[var(--color-primary-flame)] flex items-center justify-between">
+                      <span>MATCHING EVENTS ({exactMatches.length})</span>
+                      <span>TAP TO OPEN RNRs</span>
+                    </div>
+                    {exactMatches.length === 0 ? (
+                      <div className="px-4 py-4 text-xs text-white/55">
+                        No direct match for &ldquo;{searchQuery}&rdquo;. Try one of the suggestions below:
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-white/5">
+                        {exactMatches.slice(0, 6).map((ev) => (
+                          <button
+                            key={ev.id}
+                            type="button"
+                            onClick={() => {
+                              setSearchFocused(false);
+                              navigate(`/events?event=${ev.id}`);
+                            }}
+                            className="w-full px-3.5 py-2.5 flex items-center gap-3 hover:bg-white/[0.06] text-left transition"
+                          >
+                            <img
+                              src={ev.image}
+                              alt={ev.name}
+                              className="w-10 h-10 rounded-[4px] object-cover shrink-0 border border-white/10"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs sm:text-sm font-semibold text-white truncate">
+                                {ev.name}
+                              </div>
+                              <div className="text-[10px] font-gp-mono text-white/50 truncate">
+                                {ev.categoryLabel} • {ev.venue}
+                              </div>
+                            </div>
+                            <ArrowUpRight className="w-4 h-4 text-[var(--color-primary-flame)] shrink-0" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {suggestions.length > 0 && (
+                      <>
+                        <div className="px-3.5 py-2 border-y border-white/10 bg-white/[0.02] font-gp-mono text-[10px] text-white/50">
+                          SUGGESTED FOR YOU
+                        </div>
+                        <div className="divide-y divide-white/5">
+                          {suggestions.map((ev) => (
+                            <button
+                              key={ev.id}
+                              type="button"
+                              onClick={() => {
+                                setSearchFocused(false);
+                                navigate(`/events?event=${ev.id}`);
+                              }}
+                              className="w-full px-3.5 py-2 flex items-center justify-between gap-2 hover:bg-white/[0.06] text-left transition"
+                            >
+                              <span className="text-xs text-white/80 truncate">{ev.name}</span>
+                              <span className="font-gp-mono text-[9px] text-[var(--color-primary-flame)] shrink-0">
+                                {ev.category}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="px-3.5 py-2 border-b border-white/10 font-gp-mono text-[10px] text-white/50">
+                      POPULAR DISCIPLINES — START TYPING TO FILTER
+                    </div>
+                    <div className="divide-y divide-white/5">
+                      {suggestions.map((ev) => (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          onClick={() => {
+                            setSearchFocused(false);
+                            navigate(`/events?event=${ev.id}`);
+                          }}
+                          className="w-full px-3.5 py-2.5 flex items-center gap-3 hover:bg-white/[0.06] text-left transition"
+                        >
+                          <img
+                            src={ev.image}
+                            alt={ev.name}
+                            className="w-9 h-9 rounded-[4px] object-cover shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs sm:text-sm font-medium text-white truncate">
+                              {ev.name}
+                            </div>
+                            <div className="text-[10px] font-gp-mono text-white/45 truncate">
+                              {ev.categoryLabel}
+                            </div>
+                          </div>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-[var(--color-primary-flame)] shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
 
-      {/* 3 Stacked Continuous Counter-Scrolling Non-Overlapping Rows */}
+      {/* 3D CIRCULAR ROTATABLE RING STAGE (Desktop & Mobile, Zero Overlap) */}
       <div
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        className="w-full space-y-2.5 sm:space-y-3.5"
+        onPointerDown={handleStagePointerDown}
+        onPointerMove={handleStageMouseMove}
+        onPointerUp={handleStagePointerUp}
+        onMouseLeave={handleStageMouseLeave}
+        style={{
+          perspective: isMobile ? '900px' : '1280px',
+          perspectiveOrigin: '50% 48%',
+        }}
+        className="relative w-full h-[310px] sm:h-[420px] lg:h-[470px] flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing select-none touch-pan-y"
       >
-        {row1.length > 0 && (
-          <StackedMarqueeRow
-            items={row1}
-            direction={-1}
-            speedMultiplierRef={speedMultiplierRef}
-            onSelectEvent={handleSelectEvent}
-          />
-        )}
-        {row2.length > 0 && (
-          <StackedMarqueeRow
-            items={row2}
-            direction={1}
-            speedMultiplierRef={speedMultiplierRef}
-            onSelectEvent={handleSelectEvent}
-          />
-        )}
-        {row3.length > 0 && (
-          <StackedMarqueeRow
-            items={row3}
-            direction={-1}
-            speedMultiplierRef={speedMultiplierRef}
-            onSelectEvent={handleSelectEvent}
-          />
-        )}
+        <div
+          className="gp-3d-ring relative"
+          style={{
+            width: `${cardW}px`,
+            height: `${cardH}px`,
+            transform: `rotateX(-4deg) rotateY(${rotationY}deg)`,
+          }}
+        >
+          {ringEvents.map((ev, idx) => {
+            const angle = idx * angleStep;
+            return (
+              <div
+                key={`${ev.id}-${idx}`}
+                onClick={(e) => handleCardClick(e, ev.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(`/events?event=${ev.id}`);
+                  }
+                }}
+                style={{
+                  width: `${cardW}px`,
+                  height: `${cardH}px`,
+                  transform: `rotateY(${angle}deg) translateZ(${radius}px)`,
+                  backfaceVisibility: 'hidden',
+                }}
+                className="group absolute inset-0 overflow-hidden rounded-[8px] border border-white/20 bg-[#121216] shadow-[0_18px_45px_rgba(0,0,0,0.82)] hover:border-[var(--color-primary-flame)] transition-colors duration-300 cursor-pointer"
+              >
+                <img
+                  src={ev.image}
+                  alt={ev.name}
+                  loading="lazy"
+                  draggable={false}
+                  className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(9,9,11,0.12) 0%, rgba(9,9,11,0.42) 52%, rgba(9,9,11,0.94) 100%)',
+                  }}
+                />
+                <div className="absolute top-2.5 left-2.5">
+                  <span className="inline-block rounded-[3px] bg-[#09090B]/85 backdrop-blur-sm border border-white/15 px-2 py-0.5 font-gp-mono text-[8.5px] sm:text-[9px] text-[var(--color-primary-flame)]">
+                    {ev.category}
+                  </span>
+                </div>
+                <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3.5">
+                  <h3 className="font-gp-display text-xs sm:text-base text-white group-hover:text-[var(--color-primary-flame)] transition-colors leading-[1.05] line-clamp-2">
+                    {ev.name}
+                  </h3>
+                  <div className="mt-1 flex items-center justify-between text-[9px] sm:text-[10px] font-gp-mono text-white/55">
+                    <span>Open RNRs</span>
+                    <ArrowUpRight className="w-3 h-3 text-[var(--color-primary-flame)]" />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Bottom Subtle Spin Controls */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-[5%] mt-2 flex items-center justify-between text-[10px] sm:text-[11px] font-gp-mono text-white/45">
+        <span>DRAG OR SWIPE TO ROTATE • HOVER TO ACCELERATE</span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setRotationY((r) => r + angleStep)}
+            aria-label="Rotate carousel left"
+            className="h-8 w-8 rounded-[4px] border border-white/20 bg-white/[0.04] hover:border-[var(--color-primary-flame)] flex items-center justify-center text-white transition"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setRotationY((r) => r - angleStep)}
+            aria-label="Rotate carousel right"
+            className="h-8 w-8 rounded-[4px] border border-white/20 bg-white/[0.04] hover:border-[var(--color-primary-flame)] flex items-center justify-center text-white transition"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -1,342 +1,276 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Camera,
   Search,
   Grid,
   List as ListIcon,
-  Download,
   X,
-  Play,
-  Film,
+  Camera,
   Calendar,
-  ExternalLink,
-  ChevronRight,
-  Eye,
+  ArrowUpRight,
 } from 'lucide-react';
 import { ALBUM_MEDIA } from '../data/websiteContent';
+import { ArchitecturalBackdrop } from '../components/GalleryPlayMotion';
 import { cn } from '../utils/cn';
+
+const CATEGORIES = [
+  { id: 'all', label: 'All Media' },
+  { id: 'Football', label: 'Football' },
+  { id: 'Basketball', label: 'Basketball' },
+  { id: 'Tennis', label: 'Tennis' },
+  { id: 'Badminton', label: 'Badminton' },
+  { id: 'Athletics', label: 'Athletics' },
+  { id: 'Culturals', label: 'Culturals & Stage' },
+];
 
 export default function AlbumPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [selectedDay, setSelectedDay] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
-  const [activeMediaModal, setActiveMediaModal] = useState(null);
+  const [viewMode, setViewMode] = useState('grid');
+  const [activeMedia, setActiveMedia] = useState(null);
 
-  const categories = [
-    { id: 'all', label: 'All Media' },
-    { id: 'Football', label: 'Football' },
-    { id: 'Basketball', label: 'Basketball' },
-    { id: 'Tennis', label: 'Tennis' },
-    { id: 'Badminton', label: 'Badminton' },
-    { id: 'Athletics', label: 'Athletics' },
-    { id: 'Culturals', label: 'Culturals & Stage' },
-  ];
-
-  // Filter media
   const filteredMedia = ALBUM_MEDIA.filter((item) => {
     const matchesCat =
       selectedCategory === 'all' || item.category === selectedCategory;
-    const matchesDay =
-      selectedDay === 'all' || item.day === Number(selectedDay);
+    const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
-      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.photographer.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCat && matchesDay && matchesSearch;
+      !q ||
+      item.title.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q) ||
+      (item.photographer && item.photographer.toLowerCase().includes(q));
+    return matchesCat && matchesSearch;
   });
 
   return (
-    <div className="w-full min-h-screen bg-[#09090B] text-white flex flex-col">
-      {/* =========================================================================
-           1. HERO BANNER
-           ========================================================================= */}
-      <section className="relative w-full py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-white/10 bg-blueprint-grid">
-        <div className="max-w-5xl mx-auto flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-mono tracking-widest uppercase text-white/80 mb-4">
-            <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
-            <span>OFFICIAL ATHLETIC ARCHIVE • 4-DAY PHOTO VAULT</span>
+    <div className="w-full min-h-screen bg-[#09090B] text-white pt-24 sm:pt-28 pb-24 relative overflow-x-clip">
+      <ArchitecturalBackdrop glowPosition="top" />
+
+      {/* 1. GALLERY PLAY EDITORIAL HEADER (Kurukshetra Flame Orange Only — Zero Cyan) */}
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-[5%] pb-8 sm:pb-10 border-b border-white/10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div>
+            <span className="font-gp-mono text-[10px] sm:text-xs text-[var(--color-primary-flame)] block mb-2.5">
+              OFFICIAL ATHLETIC &amp; CULTURAL ARCHIVE • PHOTO VAULT
+            </span>
+            <h1 className="font-gp-display text-4xl sm:text-6xl lg:text-7xl text-white leading-[0.88]">
+              THE PHOENIX <span className="text-[var(--color-primary-flame)]">VAULT</span>
+            </h1>
+            <p className="mt-3 text-xs sm:text-base text-white/70 font-light max-w-2xl">
+              Every leap, smash, goal, and amphitheater spotlight captured across FLAME Kurukshetra. Tap any frame to inspect in high resolution.
+            </p>
           </div>
 
-          <h1 className="font-horizon text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white">
-            THE PHOENIX <span className="text-cyan-400">VAULT</span>
-          </h1>
-
-          <p className="max-w-xl text-sm sm:text-base text-white/70 mt-3 leading-relaxed">
-            Every leap, smash, goal, and triumph captured across 4 days of athletic fury. High-resolution match photos and tournament chronicles.
-          </p>
-
-          {/* Drive-Style Search & View Toggle */}
-          <div className="w-full max-w-2xl mt-8 flex flex-col sm:flex-row items-center justify-between gap-3 p-2 rounded-2xl border border-white/15 bg-white/[0.04] backdrop-blur-md">
-            <div className="relative flex-1 w-full">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+          <div className="w-full lg:w-96 flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-[var(--color-primary-flame)] absolute left-0 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search vault (e.g. Football, Dunk, Amphitheater, Trophy)..."
-                className="w-full rounded-xl bg-transparent py-2 pl-10 pr-4 text-xs sm:text-sm text-white placeholder-white/40 focus:outline-none"
+                placeholder="Search football, dance, trophy..."
+                style={{ paddingLeft: '1.85rem' }}
+                className="gp-input-underline"
               />
             </div>
 
-            <div className="flex items-center gap-1 shrink-0 border-t sm:border-t-0 sm:border-l border-white/10 pt-2 sm:pt-0 sm:pl-2 w-full sm:w-auto justify-end">
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
+                aria-label="Grid view"
                 className={cn(
-                  'h-8 w-8 rounded-lg flex items-center justify-center transition',
-                  viewMode === 'grid' ? 'bg-white/20 text-white' : 'text-white/40 hover:text-white'
+                  'h-9 w-9 rounded-[4px] border flex items-center justify-center transition',
+                  viewMode === 'grid'
+                    ? 'bg-[var(--color-primary-flame)] border-[var(--color-primary-flame)] text-white'
+                    : 'border-white/15 bg-white/[0.03] text-white/60 hover:text-white'
                 )}
-                title="Grid View"
               >
                 <Grid className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
+                aria-label="List view"
                 className={cn(
-                  'h-8 w-8 rounded-lg flex items-center justify-center transition',
-                  viewMode === 'list' ? 'bg-white/20 text-white' : 'text-white/40 hover:text-white'
+                  'h-9 w-9 rounded-[4px] border flex items-center justify-center transition',
+                  viewMode === 'list'
+                    ? 'bg-[var(--color-primary-flame)] border-[var(--color-primary-flame)] text-white'
+                    : 'border-white/15 bg-white/[0.03] text-white/60 hover:text-white'
                 )}
-                title="List View"
               >
                 <ListIcon className="w-4 h-4" />
               </button>
             </div>
           </div>
         </div>
-      </section>
 
-      {/* =========================================================================
-           2. FILTER CHIPS & DAY TABS BAR
-           ========================================================================= */}
-      <section className="w-full border-b border-white/10 bg-[#0C0C10] py-3 px-4 sticky top-16 sm:top-20 z-30 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          {/* Category Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full sm:w-auto py-0.5">
-            {categories.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategory(cat.id)}
-                className={cn(
-                  'rounded-xl px-3 py-1.5 text-xs font-mono uppercase tracking-wider transition shrink-0 font-bold',
-                  selectedCategory === cat.id
-                    ? 'bg-cyan-500 text-black shadow-[0_0_15px_rgba(6,182,212,0.5)]'
-                    : 'bg-white/5 text-white/70 hover:bg-white/10 border border-white/10'
-                )}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Day Selector */}
-          <div className="flex items-center gap-1 shrink-0">
-            {['all', 1, 2, 3, 4].map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setSelectedDay(d)}
-                className={cn(
-                  'rounded-lg px-2.5 py-1 text-[11px] font-mono uppercase transition font-bold',
-                  selectedDay === d
-                    ? 'bg-white/20 text-white border border-white/30'
-                    : 'text-white/50 hover:text-white'
-                )}
-              >
-                {d === 'all' ? 'All Days' : `Day ${d}`}
-              </button>
-            ))}
-          </div>
+        {/* Category Pills */}
+        <div className="mt-7 flex flex-wrap items-center gap-2">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => setSelectedCategory(cat.id)}
+              className={cn(
+                'rounded-[4px] px-3.5 py-2 text-[11px] sm:text-xs font-gp-mono border transition',
+                selectedCategory === cat.id
+                  ? 'bg-[var(--color-primary-flame)] border-[var(--color-primary-flame)] text-white'
+                  : 'bg-white/[0.03] border-white/15 text-white/70 hover:text-white hover:border-white/40'
+              )}
+            >
+              {cat.label}
+            </button>
+          ))}
         </div>
       </section>
 
-      {/* =========================================================================
-           3. MAIN MEDIA VAULT
-           ========================================================================= */}
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-16 flex flex-col gap-12">
-        {/* Highlight Reel Video Banner */}
-        <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-6 sm:p-8 overflow-hidden flex flex-col lg:flex-row items-center gap-8">
-          <div className="flex-1 flex flex-col gap-3">
-            <span className="rounded-full bg-cyan-500/20 text-cyan-400 text-xs font-mono font-bold px-3 py-1 w-fit uppercase tracking-wider">
-              OFFICIAL HIGHLIGHT REEL
-            </span>
-            <h2 className="font-horizon text-2xl sm:text-3xl font-black text-white">
-              Kurukshetra Arena Experience
-            </h2>
-            <p className="text-xs sm:text-sm text-white/70 leading-relaxed max-w-lg">
-              Relive the electrifying atmosphere, crowd roar, night concerts, and floodlit championship games from FLAME University.
-            </p>
+      {/* 2. MEDIA GALLERY */}
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-[5%] pt-8 sm:pt-10">
+        {filteredMedia.length === 0 ? (
+          <div className="rounded-[8px] border border-white/15 bg-[#121216] p-12 text-center">
+            <p className="text-base text-white/80">No photos matched your filter.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory('all');
+                setSearchQuery('');
+              }}
+              className="gp-btn gp-btn-flame mt-4 text-xs"
+            >
+              Show All Photos
+            </button>
           </div>
-
-          <div className="w-full lg:w-96 rounded-2xl overflow-hidden border border-white/15 bg-black aspect-video flex items-center justify-center relative group">
-            <video
-              src="/bgvid.mp4"
-              controls
-              playsInline
-              preload="metadata"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-
-        {/* Media Grid / List View */}
-        {viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredMedia.map((item) => (
-              <div
+        ) : viewMode === 'grid' ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {filteredMedia.map((item, idx) => (
+              <motion.button
                 key={item.id}
-                onClick={() => setActiveMediaModal(item)}
-                className="group cursor-pointer rounded-2xl border border-white/10 bg-white/[0.03] hover:border-cyan-400/50 overflow-hidden transition flex flex-col justify-between"
+                type="button"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.3) }}
+                onClick={() => setActiveMedia(item)}
+                className="group relative aspect-[4/3] w-full overflow-hidden rounded-[8px] border border-white/12 bg-[#121216] hover:border-[var(--color-primary-flame)] text-left transition-all duration-300"
               >
-                {/* Thumbnail */}
-                <div className="relative aspect-[16/10] w-full bg-black/60 overflow-hidden">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="w-full h-full object-cover transition duration-300 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60" />
-
-                  <div className="absolute top-3 left-3">
-                    <span className="rounded-full bg-black/70 border border-white/20 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-mono font-bold text-cyan-400">
-                      DAY 0{item.day} • {item.category}
-                    </span>
-                  </div>
-
-                  <div className="absolute bottom-3 right-3 opacity-0 group-hover:opacity-100 transition">
-                    <span className="rounded-lg bg-black/80 text-white p-2 flex items-center justify-center">
-                      <Eye className="w-4 h-4" />
-                    </span>
-                  </div>
+                <img
+                  src={item.url || item.image}
+                  alt={item.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(9,9,11,0.12) 0%, rgba(9,9,11,0.88) 100%)',
+                  }}
+                />
+                <div className="absolute top-3 left-3">
+                  <span className="rounded-[3px] bg-[#09090B]/85 border border-white/15 px-2.5 py-1 font-gp-mono text-[10px] text-[var(--color-primary-flame)]">
+                    {item.category}
+                  </span>
                 </div>
-
-                {/* Details */}
-                <div className="p-4 flex flex-col justify-between flex-1">
-                  <h3 className="text-sm font-bold text-white group-hover:text-cyan-400 transition line-clamp-1">
-                    {item.title}
-                  </h3>
-
-                  <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/50">
-                    <span>{item.date}</span>
-                    <span>{item.size}</span>
+                <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-2">
+                  <div>
+                    <h3 className="font-gp-display text-lg sm:text-xl text-white group-hover:text-[var(--color-primary-flame)] transition-colors leading-tight">
+                      {item.title}
+                    </h3>
+                    {item.photographer && (
+                      <div className="mt-1 flex items-center gap-1.5 text-[11px] text-white/60">
+                        <Camera className="w-3 h-3 text-[var(--color-primary-flame)]" />
+                        <span>{item.photographer}</span>
+                      </div>
+                    )}
                   </div>
+                  <ArrowUpRight className="w-4 h-4 text-[var(--color-primary-flame)] shrink-0" />
                 </div>
-              </div>
+              </motion.button>
             ))}
           </div>
         ) : (
-          /* List View */
-          <div className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.03] divide-y divide-white/10 overflow-hidden">
+          <div className="divide-y divide-white/10 border-y border-white/10">
             {filteredMedia.map((item) => (
-              <div
+              <button
                 key={item.id}
-                onClick={() => setActiveMediaModal(item)}
-                className="p-4 hover:bg-white/[0.06] transition cursor-pointer flex items-center justify-between gap-4"
+                type="button"
+                onClick={() => setActiveMedia(item)}
+                className="w-full py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] px-3 -mx-3 rounded-[4px] text-left transition"
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <img
-                    src={item.image}
+                    src={item.url || item.image}
                     alt={item.title}
-                    className="w-16 h-12 object-cover rounded-lg shrink-0"
+                    loading="lazy"
+                    className="w-16 h-12 rounded-[4px] object-cover shrink-0 border border-white/15"
                   />
                   <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-white truncate hover:text-cyan-400 transition">
-                      {item.title}
-                    </h3>
-                    <div className="text-[11px] font-mono text-white/50 flex items-center gap-3 mt-1">
-                      <span>DAY {item.day}</span>
-                      <span>•</span>
-                      <span>{item.category}</span>
-                      <span className="hidden sm:inline">•</span>
-                      <span className="hidden sm:inline">{item.photographer}</span>
+                    <div className="font-bold text-white truncate">{item.title}</div>
+                    <div className="text-xs font-gp-mono text-white/50 truncate">
+                      {item.category} {item.photographer ? `• ${item.photographer}` : ''}
                     </div>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-4 shrink-0 text-xs font-mono text-white/50">
-                  <span>{item.size}</span>
-                  <button
-                    type="button"
-                    className="h-8 w-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"
-                  >
-                    <Eye className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
+                <ArrowUpRight className="w-4 h-4 text-[var(--color-primary-flame)] shrink-0" />
+              </button>
             ))}
           </div>
         )}
+      </section>
 
-        {filteredMedia.length === 0 && (
-          <div className="py-20 text-center text-white/40 text-sm font-mono">
-            No media matching &quot;{searchQuery}&quot; found in the vault.
-          </div>
-        )}
-      </main>
-
-      {/* =========================================================================
-           4. MEDIA LIGHTBOX MODAL
-           ========================================================================= */}
-      {activeMediaModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl animate-in fade-in duration-200"
-          onClick={() => setActiveMediaModal(null)}
-        >
-          <div
-            className="w-full max-w-4xl rounded-3xl border border-white/15 bg-[#121217] p-6 shadow-2xl flex flex-col gap-4"
-            onClick={(e) => e.stopPropagation()}
+      {/* 3. LIGHTBOX MODAL */}
+      <AnimatePresence>
+        {activeMedia && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setActiveMedia(null)}
+            className="fixed inset-0 z-[190] bg-[#09090B]/92 backdrop-blur-xl flex items-center justify-center p-4"
           >
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <div className="flex items-center gap-2">
-                <span className="rounded-full bg-cyan-500/20 text-cyan-400 text-xs font-mono font-bold px-3 py-0.5">
-                  DAY 0{activeMediaModal.day} • {activeMediaModal.category}
-                </span>
-                <span className="text-xs font-mono text-white/50">
-                  {activeMediaModal.date}
-                </span>
-              </div>
-
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-4xl rounded-[10px] border border-white/15 bg-[#111115] overflow-hidden shadow-2xl"
+            >
               <button
                 type="button"
-                onClick={() => setActiveMediaModal(null)}
-                className="h-8 w-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
+                onClick={() => setActiveMedia(null)}
+                aria-label="Close lightbox"
+                className="absolute top-3.5 right-3.5 z-20 h-9 w-9 rounded-[4px] bg-[#09090B]/85 border border-white/20 hover:border-[var(--color-primary-flame)] flex items-center justify-center text-white"
               >
                 <X className="w-4 h-4" />
               </button>
-            </div>
 
-            <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black flex items-center justify-center">
-              <img
-                src={activeMediaModal.image}
-                alt={activeMediaModal.title}
-                className="w-full h-full object-contain"
-              />
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-2">
-              <div>
-                <h3 className="font-horizon text-xl font-bold text-white">
-                  {activeMediaModal.title}
-                </h3>
-                <p className="text-xs font-mono text-white/50 mt-1">
-                  CREDIT: {activeMediaModal.photographer} • FILE SIZE: {activeMediaModal.size}
-                </p>
+              <div className="max-h-[70vh] w-full bg-black flex items-center justify-center overflow-hidden">
+                <img
+                  src={activeMedia.url || activeMedia.image}
+                  alt={activeMedia.title}
+                  className="max-h-[70vh] w-full object-contain"
+                />
               </div>
 
-              <a
-                href={activeMediaModal.image}
-                download
-                className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 px-4 py-2 text-xs font-mono font-bold text-black transition"
-              >
-                <Download className="w-4 h-4" />
-                <span>Save Full Res</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="font-gp-mono text-[10px] text-[var(--color-primary-flame)]">
+                    {activeMedia.category}
+                  </span>
+                  <h3 className="font-gp-display text-2xl text-white mt-0.5">
+                    {activeMedia.title}
+                  </h3>
+                </div>
+                {activeMedia.day && (
+                  <span className="inline-flex items-center gap-1.5 font-gp-mono text-xs text-white/60">
+                    <Calendar className="w-3.5 h-3.5 text-[var(--color-primary-flame)]" />
+                    <span>Day {activeMedia.day}</span>
+                  </span>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

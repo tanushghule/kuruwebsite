@@ -50,8 +50,14 @@ export default function Footer() {
           <Link to="/events" className="hover:text-white transition">
             Events &amp; RNRs
           </Link>
+          <Link to="/schedule" className="hover:text-white transition">
+            Master Schedule
+          </Link>
           <Link to="/live-events" className="hover:text-[var(--color-primary-flame)] transition">
             Live Scores
+          </Link>
+          <Link to="/album" className="hover:text-white transition">
+            Photo Vault
           </Link>
           <Link to="/committee" className="hover:text-white transition">
             Organizing Committee

@@ -16,16 +16,15 @@ import KurukshetraLogo from './KurukshetraLogo';
 const MEGA_MENU_GROUPS = [
   {
     num: '01',
-    title: 'Events & RNRs',
+    title: 'Events & Schedule',
     icon: Trophy,
     primaryTo: '/events',
     links: [
+      { label: "Master Schedule '27", to: '/schedule', badge: 'NEW' },
       { label: 'All Events & Rulebooks (35+)', to: '/events' },
       { label: 'Sports Arena Events', to: '/events?category=sports' },
       { label: 'Cultural Stage Events', to: '/events?category=cultural' },
       { label: 'Management & Conclave', to: '/events?category=management' },
-      { label: 'Basketball RNRs', to: '/events?event=basketball' },
-      { label: 'Football RNRs', to: '/events?event=football' },
     ],
   },
   {
@@ -49,8 +48,8 @@ const MEGA_MENU_GROUPS = [
     links: [
       { label: 'Home Overview', to: '/' },
       { label: 'Organizing Committee (OC)', to: '/committee' },
+      { label: 'The Phoenix Vault (Album)', to: '/album' },
       { label: 'Stories & Chronicles', to: '/blog' },
-      { label: 'Edition 18 Highlights Album', to: '/album' },
     ],
   },
   {

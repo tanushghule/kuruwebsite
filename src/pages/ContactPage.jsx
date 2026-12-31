@@ -325,12 +325,12 @@ export default function ContactPage() {
                       key={poc.email}
                       className="py-5 sm:py-6 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-start md:items-center hover:bg-black/[0.03] px-2 -mx-2 rounded-[4px] transition-colors"
                     >
-                      {/* Name & Role */}
+                      {/* Name & Bold Readable Designation */}
                       <div className="md:col-span-5">
-                        <div className="text-lg sm:text-xl font-bold text-[#09090B] leading-tight">
+                        <div className="text-xl sm:text-2xl font-bold text-[#09090B] leading-tight">
                           {poc.name}
                         </div>
-                        <div className="text-xs sm:text-sm text-[#09090B]/65 mt-0.5">
+                        <div className="text-sm sm:text-base lg:text-lg font-extrabold uppercase tracking-wide text-[var(--color-primary-flame)] mt-1 leading-snug">
                           {poc.role}
                         </div>
                       </div>

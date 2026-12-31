@@ -1,309 +1,328 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
-  MapPin,
   Clock,
+  MapPin,
   Award,
-  UserPlus,
-  Calendar,
   ArrowUpRight,
+  Calendar,
+  X,
 } from 'lucide-react';
-import { SCHEDULE_EVENTS } from '../data/websiteContent';
+import { MASTER_SCHEDULE_DAYS } from '../data/masterScheduleData';
+import { ArchitecturalBackdrop } from '../components/GalleryPlayMotion';
 import { cn } from '../utils/cn';
 
+const TYPE_FILTERS = ['ALL', 'Sports', 'Cultural', 'Management', 'OC / CC'];
+
 export default function SchedulePage() {
-  const [selectedDay, setSelectedDay] = useState('all'); // 'all' | 1 | 2 | 3 | 4 | 5
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedDayId, setSelectedDayId] = useState('day-1');
+  const [selectedType, setSelectedType] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const filteredEvents = SCHEDULE_EVENTS.filter((ev) => {
-    const matchesDay =
-      selectedDay === 'all' || ev.days.includes(Number(selectedDay));
-    const matchesCategory =
-      selectedCategory === 'all' || ev.category === selectedCategory;
-    const matchesSearch =
-      ev.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      ev.venue.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      ev.desc.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesDay && matchesCategory && matchesSearch;
-  });
+  const displayedDays = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const daysToCheck =
+      selectedDayId === 'ALL'
+        ? MASTER_SCHEDULE_DAYS
+        : MASTER_SCHEDULE_DAYS.filter((d) => d.id === selectedDayId);
 
-  const getDayEvents = (dayNum) => {
-    return filteredEvents.filter((ev) => ev.days.includes(dayNum));
-  };
+    return daysToCheck
+      .map((day) => {
+        const filteredEvents = day.events.filter((ev) => {
+          const matchesType = selectedType === 'ALL' || ev.type === selectedType;
+          const matchesSearch =
+            !q ||
+            ev.event.toLowerCase().includes(q) ||
+            ev.venue.toLowerCase().includes(q) ||
+            ev.type.toLowerCase().includes(q) ||
+            (ev.date && ev.date.toLowerCase().includes(q));
+          return matchesType && matchesSearch;
+        });
+        return { ...day, events: filteredEvents };
+      })
+      .filter((d) => d.events.length > 0);
+  }, [selectedDayId, selectedType, searchQuery]);
 
-  const dayDetails = [
-    {
-      num: 1,
-      date: 'JAN 22',
-      dayName: 'FRIDAY',
-      title: 'Ignition & Opening Rounds',
-      desc: 'Contingent torchbearer march, initial group stage clashes, and acoustic courtyard showcases.',
-    },
-    {
-      num: 2,
-      date: 'JAN 23',
-      dayName: 'SATURDAY',
-      title: 'Clash of Titans & Flagships',
-      desc: 'High-octane qualifiers, Shark Arena pitches, Table Tennis knockouts, and Battle of the Bands.',
-    },
-    {
-      num: 3,
-      date: 'JAN 24',
-      dayName: 'SUNDAY',
-      title: 'Quarter-Finals & Step-Off',
-      desc: 'Volleyball and Tennis showdowns, Wolf of Dalal Street trading floor, and Western Group Dance.',
-    },
-    {
-      num: 4,
-      date: 'JAN 25',
-      dayName: 'MONDAY',
-      title: 'Semi-Finals & Runway Night',
-      desc: 'Morning Yoga championship, high-stakes knockout semi-finals, and the Phoenix Walk fashion show.',
-    },
-    {
-      num: 5,
-      date: 'JAN 26',
-      dayName: 'TUESDAY',
-      title: 'Grand Finales & Closing Spectacle',
-      desc: 'Swimming Gala, Gold medal championship finals, podium felicitations, and closing concert.',
-    },
-  ];
+  const totalVisible = displayedDays.reduce((sum, d) => sum + d.events.length, 0);
 
   return (
-    <div className="w-full min-h-screen bg-[#09090B] text-white flex flex-col">
-      {/* =========================================================================
-           1. HERO BANNER
-           ========================================================================= */}
-      <section className="relative w-full py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-white/10 bg-blueprint-grid">
-        <div className="max-w-5xl mx-auto flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs tracking-widest uppercase text-white/80 mb-4 font-bold">
-            <span className="h-2 w-2 rounded-full bg-[var(--color-primary-flame)] animate-pulse" />
-            <span>22ND–26TH JANUARY 2027 • OFFICIAL MASTER FIXTURES</span>
+    <div className="min-h-screen w-full bg-[#09090B] text-white pt-24 sm:pt-28 pb-24 relative overflow-x-clip">
+      <ArchitecturalBackdrop glowPosition="top" />
+
+      {/* 1. HEADER + SEARCH + CATEGORY FILTERS */}
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-[5%] pb-8 sm:pb-10 border-b border-white/10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div>
+            <span className="font-gp-mono text-[10px] sm:text-xs text-[var(--color-primary-flame)] block mb-2.5">
+              OFFICIAL MASTER SCHEDULE • KURUKSHETRA &apos;27 (SUBJECT TO CHANGE)
+            </span>
+            <h1 className="font-gp-display text-4xl sm:text-6xl lg:text-7xl text-white leading-[0.88]">
+              MASTER <span className="text-[var(--color-primary-flame)]">SCHEDULE</span>
+            </h1>
+            <p className="mt-3 text-xs sm:text-base text-white/70 font-light max-w-2xl">
+              Complete Pre-Kuru (4–21 Jan) and Big 5 (22–26 Jan) timetable with official start times, venues, and medal ceremony indicators.
+            </p>
           </div>
 
-          <h1 className="font-horizon text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white">
-            TOURNAMENT <span className="text-[var(--color-primary-flame)]">SCHEDULE</span>
-          </h1>
-
-          <p className="max-w-xl text-sm sm:text-base text-white/70 mt-3 leading-relaxed">
-            Full-width day-wise horizontal schedule with official timings, arena locations, format details, and direct registration links.
-          </p>
-
-          {/* Controls Bar: Category Pills + Search */}
-          <div className="w-full max-w-4xl mt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            {/* Category Pills (Esports removed, Management -> Management Events) */}
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {[
-                { id: 'all', label: 'All Events' },
-                { id: 'sports', label: 'Sports' },
-                { id: 'cultural', label: 'Cultural' },
-                { id: 'management', label: 'Management Events' },
-              ].map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={cn(
-                    'rounded-xl px-4 py-2 text-xs uppercase tracking-wider transition font-bold',
-                    selectedCategory === cat.id
-                      ? 'bg-[var(--color-primary-flame)] text-white shadow-[0_0_15px_rgba(254,90,0,0.5)]'
-                      : 'bg-white/5 text-white/75 hover:bg-white/10 hover:text-white border border-white/10'
-                  )}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Search Box */}
-            <div className="relative w-full md:w-72">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search event or venue..."
-                className="w-full rounded-xl border border-white/15 bg-white/5 py-2 pl-10 pr-3 text-xs sm:text-sm text-white placeholder-white/40 focus:outline-none focus:border-[var(--color-primary-flame)] transition"
-              />
-            </div>
+          {/* Search Input */}
+          <div className="w-full lg:w-96 relative">
+            <Search className="w-4 h-4 text-[var(--color-primary-flame)] absolute left-0 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search sport, venue, concert..."
+              style={{ paddingLeft: '1.85rem' }}
+              className="gp-input-underline pr-8"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-white/50 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
-      </section>
 
-      {/* =========================================================================
-           2. DAY QUICK SELECTOR TABS
-           ========================================================================= */}
-      <section className="w-full border-b border-white/10 bg-[#0C0C10] py-3.5 px-4 sticky top-16 sm:top-20 z-30 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
+        {/* Day Selector Tabs (Clean horizontal scroll on mobile, full row on desktop) */}
+        <div className="mt-7 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           <button
             type="button"
-            onClick={() => setSelectedDay('all')}
+            onClick={() => setSelectedDayId('ALL')}
             className={cn(
-              'rounded-xl px-4 py-2 text-xs uppercase tracking-wider transition shrink-0 font-extrabold',
-              selectedDay === 'all'
-                ? 'bg-white text-black shadow-md'
-                : 'bg-white/5 text-white/70 hover:bg-white/10 border border-white/10'
+              'shrink-0 rounded-[4px] border px-3.5 py-2.5 text-left transition',
+              selectedDayId === 'ALL'
+                ? 'bg-[var(--color-primary-flame)] border-[var(--color-primary-flame)] text-white'
+                : 'bg-[#121216] border-white/15 text-white/75 hover:border-white/40 hover:text-white'
             )}
           >
-            All 5 Days (Jan 22–26)
+            <div className="font-gp-mono text-[9px] opacity-80">FULL FEST</div>
+            <div className="text-xs sm:text-sm font-bold">ALL DAYS</div>
           </button>
 
-          {dayDetails.map((day) => (
-            <button
-              key={day.num}
-              type="button"
-              onClick={() => setSelectedDay(day.num)}
-              className={cn(
-                'rounded-xl px-4 py-2 text-xs uppercase tracking-wider transition shrink-0 font-bold flex items-center gap-2',
-                selectedDay === day.num
-                  ? 'bg-[var(--color-primary-flame)] text-white shadow-[0_0_15px_rgba(254,90,0,0.5)]'
-                  : 'bg-white/5 text-white/70 hover:bg-white/10 border border-white/10'
-              )}
-            >
-              <span>Day {day.num}</span>
-              <span className="text-white/70">• {day.date}</span>
-            </button>
-          ))}
+          {MASTER_SCHEDULE_DAYS.map((day) => {
+            const active = selectedDayId === day.id;
+            return (
+              <button
+                key={day.id}
+                type="button"
+                onClick={() => setSelectedDayId(day.id)}
+                className={cn(
+                  'shrink-0 rounded-[4px] border px-3.5 py-2.5 text-left transition',
+                  active
+                    ? 'bg-[var(--color-primary-flame)] border-[var(--color-primary-flame)] text-white'
+                    : 'bg-[#121216] border-white/15 text-white/75 hover:border-white/40 hover:text-white'
+                )}
+              >
+                <div className="font-gp-mono text-[9px] opacity-80">{day.dateLabel}</div>
+                <div className="text-xs sm:text-sm font-bold">{day.shortLabel}</div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Category Filter Strip */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {TYPE_FILTERS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setSelectedType(t)}
+                className={cn(
+                  'rounded-[4px] px-3 py-1.5 text-[11px] font-gp-mono border transition',
+                  selectedType === t
+                    ? 'bg-white text-[#09090B] border-white font-semibold'
+                    : 'bg-transparent border-white/15 text-white/65 hover:text-white'
+                )}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <span className="font-gp-mono text-[10px] text-white/45">
+            SHOWING {totalVisible} SCHEDULED SLOTS
+          </span>
         </div>
       </section>
 
-      {/* =========================================================================
-           3. FULL-SCREEN HORIZONTAL DAY-WISE SCHEDULE (Page 6 Fix)
-              - Fills the entire screen width (max-w-7xl)
-              - Horizontal rows with Venue, Timings, Format, Prize, and Direct Register Button
-           ========================================================================= */}
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-16 flex flex-col gap-10">
-        {dayDetails
-          .filter((d) => selectedDay === 'all' || selectedDay === d.num)
-          .map((day) => {
-            const events = getDayEvents(day.num);
-
-            return (
-              <section
-                key={day.num}
-                className="w-full rounded-3xl border border-white/12 bg-[#12141C] overflow-hidden shadow-2xl"
-              >
-                {/* Full-Width Horizontal Day Banner */}
-                <div className="p-6 sm:p-8 border-b border-white/10 bg-gradient-to-r from-[#1A1D2B] via-[#131520] to-[#12141C] flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
-                    <div className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary-flame)] px-4 py-2 text-white font-black text-sm uppercase tracking-wider w-fit shadow-md">
-                      <Calendar className="w-4 h-4" />
-                      <span>DAY 0{day.num} • {day.date}</span>
-                    </div>
+      {/* 2. SCHEDULE TIMELINE (Desktop 1px-Ruled Table + Mobile Compact Cards) */}
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-[5%] pt-8 sm:pt-12">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${selectedDayId}-${selectedType}-${searchQuery}`}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.24 }}
+            className="space-y-12"
+          >
+            {displayedDays.length === 0 ? (
+              <div className="rounded-[8px] border border-white/15 bg-[#121216] p-12 text-center">
+                <p className="text-base text-white/80">
+                  No schedule items matched your filter.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedDayId('ALL');
+                    setSelectedType('ALL');
+                    setSearchQuery('');
+                  }}
+                  className="gp-btn gp-btn-flame mt-4 text-xs"
+                >
+                  Show Full Schedule
+                </button>
+              </div>
+            ) : (
+              displayedDays.map((day) => (
+                <div key={day.id}>
+                  {/* Day Header */}
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-white/15">
                     <div>
-                      <div className="text-xs font-extrabold uppercase tracking-widest text-[var(--color-accent-yellow)]">
-                        {day.dayName}, JANUARY 2027
-                      </div>
-                      <h2 className="font-horizon text-xl sm:text-2xl lg:text-3xl font-black uppercase text-white mt-0.5">
-                        {day.title}
+                      <span className="font-gp-mono text-[10px] text-[var(--color-primary-flame)] block">
+                        {day.subtitle}
+                      </span>
+                      <h2 className="font-gp-display text-2xl sm:text-4xl text-white mt-0.5">
+                        {day.fullTitle}
                       </h2>
                     </div>
+                    <span className="font-gp-mono text-[10px] text-white/45">
+                      {day.events.length} EVENTS
+                    </span>
                   </div>
-                  <p className="text-xs sm:text-sm text-white/65 max-w-md font-normal">
-                    {day.desc}
-                  </p>
-                </div>
 
-                {/* Horizontal Event Rows List */}
-                <div className="divide-y divide-white/10">
-                  {events.map((ev) => (
-                    <div
-                      key={`${day.num}-${ev.id}`}
-                      className="p-5 sm:p-6 hover:bg-white/[0.03] transition flex flex-col lg:flex-row lg:items-center justify-between gap-5"
-                    >
-                      {/* Left: Category Pill, Event Name & Description */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2.5 mb-2">
+                  {/* DESKTOP: Crisp 1px-Ruled Editorial Schedule Rows */}
+                  <div className="hidden md:block divide-y divide-white/10 border-b border-white/10">
+                    {day.events.map((item) => (
+                      <div
+                        key={item.id}
+                        className="py-4 grid grid-cols-12 gap-4 items-center hover:bg-white/[0.03] px-3 -mx-3 rounded-[4px] transition-colors"
+                      >
+                        <div className="col-span-3 flex items-center gap-2 font-gp-mono text-xs text-[var(--color-accent-yellow)]">
+                          <Clock className="w-3.5 h-3.5 text-[var(--color-primary-flame)] shrink-0" />
+                          <span>
+                            {item.date ? `${item.date} • ` : ''}
+                            {item.start} – {item.end}
+                          </span>
+                        </div>
+
+                        <div className="col-span-4">
+                          <div className="text-base font-bold text-white leading-snug">
+                            {item.event}
+                          </div>
+                        </div>
+
+                        <div className="col-span-2">
                           <span
                             className={cn(
-                              'rounded-md px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider',
-                              ev.category === 'sports'
-                                ? 'bg-[var(--color-primary-flame)]/20 text-[var(--color-primary-flame)] border border-[var(--color-primary-flame)]/40'
-                                : ev.category === 'cultural'
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                                : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
+                              'inline-block rounded-[3px] px-2.5 py-1 font-gp-mono text-[10px] border',
+                              item.type === 'Sports'
+                                ? 'border-[var(--color-primary-flame)]/50 bg-[var(--color-primary-flame)]/12 text-[var(--color-primary-flame)]'
+                                : item.type === 'Cultural'
+                                  ? 'border-[var(--color-accent-yellow)]/50 bg-[var(--color-accent-yellow)]/12 text-[var(--color-accent-yellow)]'
+                                  : 'border-white/25 bg-white/5 text-white/85'
                             )}
                           >
-                            {ev.categoryLabel}
-                          </span>
-                          <span className="text-xs text-white/55 font-medium">
-                            {ev.format}
+                            {item.type}
                           </span>
                         </div>
 
-                        <h3 className="font-horizon text-lg sm:text-xl font-bold text-white">
-                          {ev.name}
-                        </h3>
-                        <p className="mt-1 text-xs sm:text-sm text-white/70 font-normal max-w-2xl leading-relaxed">
-                          {ev.desc}
-                        </p>
-                      </div>
-
-                      {/* Middle: Timings, Venue & Prize Pool */}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:items-center gap-3 sm:gap-6 shrink-0 bg-white/[0.03] lg:bg-transparent p-3.5 lg:p-0 rounded-xl border border-white/10 lg:border-0">
-                        <div className="flex items-start gap-2.5 lg:w-44">
-                          <Clock className="w-4 h-4 text-[var(--color-primary-flame)] shrink-0 mt-0.5" />
-                          <div>
-                            <div className="text-[10px] uppercase tracking-wider text-white/50 font-bold">
-                              Timings
-                            </div>
-                            <div className="text-xs sm:text-sm font-bold text-white">
-                              {ev.timing}
-                            </div>
-                          </div>
+                        <div className="col-span-2 flex items-center gap-1.5 text-xs text-white/75">
+                          <MapPin className="w-3.5 h-3.5 text-[var(--color-primary-flame)] shrink-0" />
+                          <span className="truncate">{item.venue}</span>
                         </div>
 
-                        <div className="flex items-start gap-2.5 lg:w-52">
-                          <MapPin className="w-4 h-4 text-[var(--color-primary-flame)] shrink-0 mt-0.5" />
-                          <div>
-                            <div className="text-[10px] uppercase tracking-wider text-white/50 font-bold">
-                              Venue
-                            </div>
-                            <div className="text-xs sm:text-sm font-bold text-white">
-                              {ev.venue}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-start gap-2.5 lg:w-40">
-                          <Award className="w-4 h-4 text-[var(--color-accent-yellow)] shrink-0 mt-0.5" />
-                          <div>
-                            <div className="text-[10px] uppercase tracking-wider text-white/50 font-bold">
-                              Prize Pool
-                            </div>
-                            <div className="text-xs sm:text-sm font-bold text-[var(--color-accent-yellow)]">
-                              {ev.prize.split('+')[0]}
-                            </div>
-                          </div>
+                        <div className="col-span-1 text-right">
+                          {item.medal ? (
+                            <span
+                              title="Medal Ceremony Scheduled"
+                              className="inline-flex items-center gap-1 rounded-[3px] bg-[var(--color-primary-flame)]/20 border border-[var(--color-primary-flame)]/50 px-2 py-0.5 font-gp-mono text-[9px] text-[var(--color-primary-flame)]"
+                            >
+                              <Award className="w-3 h-3" />
+                              <span>MEDAL</span>
+                            </span>
+                          ) : (
+                            <span className="font-gp-mono text-[10px] text-white/30">—</span>
+                          )}
                         </div>
                       </div>
+                    ))}
+                  </div>
 
-                      {/* Right: Direct Register CTA Button */}
-                      <div className="shrink-0 flex items-center">
-                        <Link
-                          to="/register"
-                          className="rdr-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[var(--color-primary-flame)] hover:bg-[#ea5401] px-5 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-[0_8px_20px_rgba(254,90,0,0.4)] transition"
-                        >
-                          <UserPlus className="w-4 h-4" />
-                          <span>Register</span>
-                          <ArrowUpRight className="w-4 h-4" />
-                        </Link>
+                  {/* MOBILE: Clean Compact Time-Cards (Zero Horizontal Squishing) */}
+                  <div className="md:hidden mt-4 space-y-2.5">
+                    {day.events.map((item) => (
+                      <div
+                        key={item.id}
+                        className="rounded-[6px] border border-white/12 bg-[#121216] p-3.5 flex flex-col gap-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-gp-mono text-[10px] text-[var(--color-accent-yellow)]">
+                            <Clock className="w-3 h-3 text-[var(--color-primary-flame)] shrink-0" />
+                            <span>
+                              {item.date ? `${item.date} • ` : ''}
+                              {item.start} – {item.end}
+                            </span>
+                          </span>
+                          <span className="rounded-[3px] bg-white/[0.06] border border-white/15 px-2 py-0.5 font-gp-mono text-[9px] text-[var(--color-primary-flame)]">
+                            {item.type}
+                          </span>
+                        </div>
+
+                        <div className="text-base font-bold text-white leading-snug">
+                          {item.event}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 text-xs text-white/65 pt-1 border-t border-white/8">
+                          <span className="inline-flex items-center gap-1.5 truncate">
+                            <MapPin className="w-3.5 h-3.5 text-[var(--color-primary-flame)] shrink-0" />
+                            <span className="truncate">{item.venue}</span>
+                          </span>
+                          {item.medal && (
+                            <span className="inline-flex items-center gap-1 rounded-[3px] bg-[var(--color-primary-flame)]/20 px-2 py-0.5 font-gp-mono text-[9px] text-[var(--color-primary-flame)] shrink-0">
+                              <Award className="w-3 h-3" />
+                              <span>MEDAL</span>
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-
-                  {events.length === 0 && (
-                    <div className="p-8 text-center text-sm text-white/50">
-                      No matching events scheduled for Day {day.num}.
-                    </div>
-                  )}
+                    ))}
+                  </div>
                 </div>
-              </section>
-            );
-          })}
-      </main>
+              ))
+            )}
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Bottom CTA Strip */}
+        <div className="mt-14 rounded-[8px] border border-white/15 bg-[#121216] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div>
+            <span className="font-gp-mono text-[10px] text-[var(--color-primary-flame)] block mb-1">
+              READY TO COMPETE?
+            </span>
+            <h3 className="font-gp-display text-2xl sm:text-3xl text-white">
+              LOCK YOUR CONTINGENT SLOT FOR 2027
+            </h3>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link to="/register" className="gp-btn gp-btn-flame text-xs sm:text-sm">
+              <span>Register Contingent</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+            <Link to="/events" className="gp-btn gp-btn-outline text-xs sm:text-sm">
+              <Calendar className="w-4 h-4 text-[var(--color-primary-flame)]" />
+              <span>View Events &amp; RNRs</span>
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

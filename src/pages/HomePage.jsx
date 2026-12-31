@@ -193,11 +193,11 @@ export default function HomePage() {
                 </Link>
 
                 <Link
-                  to="/events"
+                  to="/schedule"
                   className="gp-btn gp-btn-outline w-full sm:w-auto justify-center text-sm"
                 >
                   <Calendar className="w-4 h-4 text-[var(--color-primary-flame)] shrink-0" />
-                  <span>Explore Events</span>
+                  <span>View Schedule</span>
                 </Link>
               </div>
             </motion.div>

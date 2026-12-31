@@ -16,8 +16,8 @@ import {
 import {
   GalleryPlayPreloader,
   ArchitecturalBackdrop,
-  BlurRevealLine,
-  Events3DCarousel,
+  PinnedNarrativeStage,
+  EventsStackedShowcase,
   ExpandableThreeCollage,
   EditorialHighlightsTrail,
 } from '../components/GalleryPlayMotion';
@@ -38,11 +38,12 @@ const COLLAGE_NINE_PHOTOS = [
   { id: 'c-9', image: '/assets/collage/collage-9.jpg', title: 'Campus Festival Moments' },
 ];
 
-// 3 Expandable Panels for About FLAME University (Complex, Stage, Arena)
+// 3 Panels for About FLAME University (Complex, Stage, Arena)
 const ABOUT_COLLAGE_PANELS = [
   {
     id: 'complex',
     tag: 'SPORTS',
+    to: '/events?category=sports',
     title: 'ARJUNA SPORTS COMPLEX',
     image: '/flamecampusphoto.jpg',
     desc: 'Hosted across FLAME University’s 70-acre campus, the Arjuna Sports Complex delivers championship-grade sporting infrastructure across outdoor floodlit turfs and indoor arenas.',
@@ -55,6 +56,7 @@ const ABOUT_COLLAGE_PANELS = [
   {
     id: 'stage',
     tag: 'CULTURALS',
+    to: '/events?category=cultural',
     title: 'CULTURALS & STAGE',
     image: '/assets/collage/collage-2.jpg',
     desc: 'Concert-grade amphitheater evenings where India’s finest collegiate dancers, bands, vocalists, and theatre ensembles take center stage under the Pune sky.',
@@ -67,6 +69,7 @@ const ABOUT_COLLAGE_PANELS = [
   {
     id: 'arena',
     tag: 'MANAGEMENT',
+    to: '/events?category=management',
     title: 'MANAGEMENT ARENA',
     image: '/assets/events/mun.jpg',
     desc: 'High-stakes boardrooms, policy debates, and live strategy simulations testing analytical rigor, negotiation, and leadership under pressure.',
@@ -121,18 +124,13 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen w-full bg-[#09090B] text-white overflow-x-clip">
-      {/* =====================================================================
-          PRELOADER: GALLERY PLAY SHIMMER CURTAIN
-      ===================================================================== */}
+      {/* PRELOADER */}
       <GalleryPlayPreloader isLoading={isLoading} onComplete={handlePreloaderDone} />
 
       {/* =====================================================================
-          SECTION 1: FULL-BLEED GALLERY PLAY VIDEO HERO
-          - Bottom-pinned horizontal split: Left H1 + Right copy & TWO buttons
-            ("Register Your Contingent" + "Explore Events")
+          SECTION 1: FULL-BLEED VIDEO HERO (Mobile & Desktop Optimized)
       ===================================================================== */}
       <section className="relative min-h-[100svh] w-full flex flex-col justify-end overflow-hidden bg-[#09090B]">
-        {/* Full-bleed Looping Video */}
         <video
           ref={heroVideoRef}
           src="/bgvid.mp4"
@@ -146,52 +144,48 @@ export default function HomePage() {
           <source src="/bgvid.mp4" type="video/mp4" />
         </video>
 
-        {/* Gallery Play Signature Bottom Fade into Obsidian */}
         <div
           className="absolute inset-0 z-[1]"
           style={{
             background:
-              'linear-gradient(180deg, rgba(9,9,11,0.35) 0%, rgba(9,9,11,0.28) 45%, rgba(9,9,11,0.88) 82%, #09090B 100%)',
+              'linear-gradient(180deg, rgba(9,9,11,0.38) 0%, rgba(9,9,11,0.28) 42%, rgba(9,9,11,0.9) 82%, #09090B 100%)',
           }}
         />
 
-        {/* Hero Bottom-Pinned Editorial Split */}
-        <div className="relative z-10 w-full px-[5%] pt-28 pb-10 sm:pb-14">
-          <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-end">
-            {/* Left: Monumental Uppercase Display H1 */}
+        <div className="relative z-10 w-full px-4 sm:px-[5%] pt-24 pb-8 sm:pb-14">
+          <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-end">
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               animate={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-              transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-7"
             >
-              <div className="inline-flex items-center gap-2.5 font-gp-mono text-[11px] sm:text-xs text-[var(--color-primary-flame)] mb-4">
-                <span className="h-2 w-2 rounded-full bg-[var(--color-primary-flame)] animate-pulse" />
-                <span>THE CONCLAVE OF CHAMPIONS • 19TH EDITION • 22–26 JAN 2027</span>
+              <div className="inline-flex items-center gap-2 font-gp-mono text-[10px] sm:text-xs text-[var(--color-primary-flame)] mb-3">
+                <span className="h-2 w-2 rounded-full bg-[var(--color-primary-flame)] animate-pulse shrink-0" />
+                <span>THE CONCLAVE OF CHAMPIONS • 19TH EDITION</span>
               </div>
 
-              <h1 className="font-gp-display text-[2.75rem] min-[390px]:text-[3.3rem] sm:text-[4.5rem] lg:text-[5.25rem] xl:text-[6rem] text-white leading-[0.88] tracking-[-0.03em]">
+              <h1 className="font-gp-display text-[2.4rem] min-[375px]:text-[2.85rem] sm:text-[4.5rem] lg:text-[5.25rem] xl:text-[6rem] text-white leading-[0.88] tracking-[-0.03em]">
                 FLAME{' '}
                 <span className="text-[var(--color-primary-flame)]">KURUKSHETRA</span>{' '}
                 2027
               </h1>
             </motion.div>
 
-            {/* Right: Subcopy + Dual Buttons (Register Your Contingent & Explore Events) */}
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               animate={!isLoading ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-              transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-5 flex flex-col items-start lg:items-end"
             >
-              <p className="text-sm sm:text-base text-white/80 font-light leading-relaxed max-w-md lg:text-right">
-                Where India&apos;s finest collegiate athletes, artists, and management minds converge across five electrifying days of championship glory at FLAME University.
+              <p className="text-xs sm:text-base text-white/80 font-light leading-relaxed max-w-md lg:text-right">
+                Where India&apos;s finest collegiate athletes, artists, and management minds converge across five electrifying days of championship glory.
               </p>
 
-              <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+              <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
                 <Link
                   to="/register"
-                  className="gp-btn gp-btn-flame w-full sm:w-auto justify-center"
+                  className="gp-btn gp-btn-flame w-full sm:w-auto justify-center text-sm"
                 >
                   <UserPlus className="w-4 h-4 shrink-0" />
                   <span>Register Your Contingent</span>
@@ -200,7 +194,7 @@ export default function HomePage() {
 
                 <Link
                   to="/events"
-                  className="gp-btn gp-btn-outline w-full sm:w-auto justify-center"
+                  className="gp-btn gp-btn-outline w-full sm:w-auto justify-center text-sm"
                 >
                   <Calendar className="w-4 h-4 text-[var(--color-primary-flame)] shrink-0" />
                   <span>Explore Events</span>
@@ -212,170 +206,77 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          SECTION 2: COUNTDOWN & CREDIBILITY ("Work That Speaks Louder Than Words")
+          SECTION 2: PINNED SMOOTH-SCROLL TEXT-SWAP STAGE
+          (Viewport stays pinned while Countdown -> Credibility -> CTA cross-fade!)
       ===================================================================== */}
-      <section className="relative w-full bg-[#09090B] py-20 sm:py-28 px-[5%] border-t border-white/10 overflow-hidden">
-        <ArchitecturalBackdrop glowPosition="top" />
-
-        <div className="relative z-10 max-w-7xl mx-auto">
-          {/* Monumental Centered Blur-Reveal Statement */}
-          <div className="text-center max-w-5xl mx-auto">
-            <span className="font-gp-mono text-[11px] sm:text-xs text-[var(--color-primary-flame)] block mb-4">
-              OFFICIAL COUNTDOWN • 22ND–26TH JANUARY 2027
-            </span>
-
-            <BlurRevealLine>
-              <h2 className="font-gp-display text-[2.8rem] min-[390px]:text-[3.4rem] sm:text-[5.5rem] lg:text-[7.25rem] text-white leading-[0.88] tracking-[-0.035em]">
-                GLORY THAT SPEAKS{' '}
-                <span className="text-[var(--color-primary-flame)]">LOUDER</span> THAN WORDS.
-              </h2>
-            </BlurRevealLine>
-          </div>
-
-          {/* Live Countdown Strip */}
-          <div className="mt-12 sm:mt-16 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 max-w-4xl mx-auto">
-            {[
-              { value: String(countdown.days).padStart(2, '0'), label: 'DAYS', accent: '#FE5A00' },
-              { value: String(countdown.hours).padStart(2, '0'), label: 'HOURS', accent: '#FAAD36' },
-              { value: String(countdown.minutes).padStart(2, '0'), label: 'MINUTES', accent: '#FFFFFF' },
-              { value: String(countdown.seconds).padStart(2, '0'), label: 'SECONDS', accent: '#FE5A00' },
-            ].map((unit) => (
-              <div
-                key={unit.label}
-                className="rounded-[6px] border border-white/15 bg-[#121216]/90 backdrop-blur-md p-5 sm:p-7 flex flex-col items-center justify-center text-center"
-                style={{ borderTop: `2px solid ${unit.accent}` }}
-              >
-                <span className="font-gp-display text-4xl sm:text-6xl text-white tabular-nums leading-none">
-                  {unit.value}
-                </span>
-                <span
-                  className="mt-2 font-gp-mono text-[10px] sm:text-xs"
-                  style={{ color: unit.accent }}
-                >
-                  {unit.label}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {/* 4 Credibility Metrics (Strength, Athletes, Disciplines, Prize Pool) */}
-          <div className="mt-12 sm:mt-16 pt-12 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {[
-              {
-                number: '50+',
-                label: 'Partner Universities',
-                sub: 'National contingents competing for the Overall Championship',
-                accent: '#FE5A00',
-              },
-              {
-                number: '8.5K+',
-                label: 'Collegiate Athletes',
-                sub: 'Players, performers, and strategists competing on campus',
-                accent: '#FAAD36',
-              },
-              {
-                number: '35+',
-                label: 'Flagship Disciplines',
-                sub: 'Spanning Sports, Cultural, and Management Events arenas',
-                accent: '#FFFFFF',
-              },
-              {
-                number: '₹10L+',
-                label: 'Championship Prize Pool',
-                sub: 'Cash awards, Phoenix trophies, and seed grants up for grabs',
-                accent: '#FE5A00',
-              },
-            ].map((stat, idx) => (
-              <BlurRevealLine key={stat.label} delay={idx * 0.08}>
-                <div className="h-full rounded-[6px] border border-white/12 bg-white/[0.02] hover:border-[var(--color-primary-flame)]/60 p-5 sm:p-7 flex flex-col justify-between transition-colors duration-300">
-                  <div>
-                    <div
-                      className="font-gp-display text-4xl sm:text-5xl lg:text-6xl leading-none"
-                      style={{ color: stat.accent }}
-                    >
-                      {stat.number}
-                    </div>
-                    <div className="mt-3 text-sm sm:text-base font-semibold uppercase tracking-wide text-white">
-                      {stat.label}
-                    </div>
-                  </div>
-                  <p className="mt-2.5 text-xs sm:text-sm text-white/60 font-light leading-relaxed">
-                    {stat.sub}
-                  </p>
-                </div>
-              </BlurRevealLine>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PinnedNarrativeStage countdown={countdown} />
 
       {/* =====================================================================
-          SECTION 3: 3D ROTATING EVENTS CAROUSEL (ALL 35+ EVENTS)
+          SECTION 3: DISCIPLINES & EVENTS — 3 STACKED MOVING ROWS (ALL 35+ EVENTS)
+          - Never pauses on hover, speeds up with mouse pointer
+          - Zero overlapping cards, zero tags below
       ===================================================================== */}
       <section className="relative w-full bg-[#09090B] py-16 sm:py-24 border-t border-white/10 overflow-hidden">
         <ArchitecturalBackdrop glowPosition="right" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-[5%] mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-[5%] mb-7 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span className="font-gp-mono text-[11px] sm:text-xs text-[var(--color-primary-flame)] block mb-2">
+            <span className="font-gp-mono text-[10px] sm:text-xs text-[var(--color-primary-flame)] block mb-2">
               CHOOSE YOUR ARENA • {SCHEDULE_EVENTS.length} OFFICIAL EVENTS
             </span>
-            <h2 className="font-gp-display text-4xl sm:text-6xl lg:text-7xl text-white leading-[0.9]">
+            <h2 className="font-gp-display text-3xl sm:text-6xl lg:text-7xl text-white leading-[0.9]">
               DISCIPLINES &amp; <span className="text-[var(--color-primary-flame)]">EVENTS</span>
             </h2>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Link to="/events" className="gp-btn gp-btn-outline text-xs sm:text-sm py-3 px-5">
-              <span>Full Directory &amp; RNRs</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-          </div>
+          <Link to="/events" className="gp-btn gp-btn-outline text-xs sm:text-sm py-3 px-5 self-start md:self-auto">
+            <span>Full Directory &amp; RNRs</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
         </div>
 
         <div className="relative z-10">
-          <Events3DCarousel events={SCHEDULE_EVENTS} />
+          <EventsStackedShowcase events={SCHEDULE_EVENTS} />
         </div>
       </section>
 
       {/* =====================================================================
-          SECTION 4: ABOUT FLAME UNIVERSITY — EXPANDABLE 3-PICTURE COLLAGE
-          ("Creative Precision. Cultural Depth." Gallery Play Light Stone Section)
+          SECTION 4: ABOUT FLAME UNIVERSITY
+          - Desktop: Expandable 3-panel collage
+          - Mobile: 3 clean static clickable cards
       ===================================================================== */}
-      <section className="relative w-full bg-[#EAE7E1] text-[#09090B] py-20 sm:py-28 px-[5%] border-t border-black/10">
+      <section className="relative w-full bg-[#EAE7E1] text-[#09090B] py-16 sm:py-28 px-4 sm:px-[5%] border-t border-black/10">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-14">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8 sm:mb-14">
             <div className="max-w-3xl">
-              <span className="font-gp-mono text-[11px] sm:text-xs text-[var(--color-primary-flame)] block mb-3">
+              <span className="font-gp-mono text-[10px] sm:text-xs text-[var(--color-primary-flame)] block mb-2.5">
                 ABOUT FLAME UNIVERSITY • 70-ACRE CHAMPIONSHIP CAMPUS
               </span>
-              <h2 className="font-gp-display text-4xl sm:text-6xl lg:text-7xl text-[#09090B] leading-[0.88]">
+              <h2 className="font-gp-display text-3xl sm:text-6xl lg:text-7xl text-[#09090B] leading-[0.88]">
                 WHERE LEGENDS RISE.{' '}
                 <span className="text-[var(--color-primary-flame)]">RIVALRIES FORGED.</span>
               </h2>
             </div>
-            <p className="text-sm sm:text-base text-[#09090B]/75 font-normal leading-relaxed max-w-md">
-              FLAME Kurukshetra unites students across India from 22nd to 26th January 2027 across three flagship campus pillars — hover or tap each panel to explore.
+            <p className="text-xs sm:text-base text-[#09090B]/75 font-normal leading-relaxed max-w-md">
+              FLAME Kurukshetra unites students across India from 22nd to 26th January 2027 across three flagship campus pillars.
             </p>
           </div>
 
-          {/* 3 Expandable Vertical Panels: Complex, Stage, Arena */}
           <ExpandableThreeCollage panels={ABOUT_COLLAGE_PANELS} />
 
-          {/* Action Row */}
-          <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-8 border-t border-black/15">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-gp-mono text-[#09090B]/70">
-              <Clock className="w-4 h-4 text-[var(--color-primary-flame)]" />
+          <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-6 sm:pt-8 border-t border-black/15">
+            <div className="flex items-center gap-2 text-[11px] sm:text-sm font-gp-mono text-[#09090B]/70">
+              <Clock className="w-4 h-4 text-[var(--color-primary-flame)] shrink-0" />
               <span>22ND–26TH JANUARY 2027 • LAVALE CAMPUS, PUNE</span>
             </div>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <Link to="/register" className="gp-btn gp-btn-dark">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <Link to="/register" className="gp-btn gp-btn-dark text-sm">
                 <span>Register Your University</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/faq"
-                className="inline-flex items-center justify-center gap-1.5 px-5 py-3.5 text-sm font-medium text-[#09090B] hover:text-[var(--color-primary-flame)] transition"
+                className="inline-flex items-center justify-center gap-1.5 px-5 py-3 text-sm font-medium text-[#09090B] hover:text-[var(--color-primary-flame)] transition"
               >
                 <span>Contingent Guidelines</span>
                 <ChevronRight className="w-4 h-4 text-[var(--color-primary-flame)]" />
@@ -386,13 +287,14 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          SECTION 5: ORGANIZING COMMITTEE (Preserved intact as requested)
+          SECTION 5: ORGANIZING COMMITTEE
+          (Ayush Kumar first -> Khushi Bhatia second -> everyone else)
       ===================================================================== */}
-      <section className="relative bg-[#0B0C10] py-16 sm:py-24 px-3 sm:px-6 lg:px-8 border-b border-white/10">
+      <section className="relative bg-[#0B0C10] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-b border-white/10">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10 px-1">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
-              <div className="font-gp-mono text-xs text-[var(--color-primary-flame)] mb-1.5">
+              <div className="font-gp-mono text-[10px] sm:text-xs text-[var(--color-primary-flame)] mb-1.5">
                 THE ARCHITECTS OF KURUKSHETRA
               </div>
               <h2 className="font-gp-display text-3xl sm:text-5xl lg:text-6xl uppercase text-white leading-[0.92]">
@@ -409,8 +311,8 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* 3-per-row on mobile, 4 on tablet, 6 on desktop — Preserved exactly */}
-          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-4">
+          {/* 2-per-row on narrow mobile (clean & readable), 3 on larger phones, 4 on tablet, 6 on desktop */}
+          <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-4">
             {COMMITTEE_HEADS.map((head) => (
               <Link
                 key={head.id}
@@ -427,14 +329,14 @@ export default function HomePage() {
                   className="absolute inset-0"
                   style={{
                     background:
-                      'linear-gradient(180deg, rgba(9,9,11,0.0) 42%, rgba(9,9,11,0.72) 72%, rgba(9,9,11,0.96) 100%)',
+                      'linear-gradient(180deg, rgba(9,9,11,0.0) 42%, rgba(9,9,11,0.75) 72%, rgba(9,9,11,0.97) 100%)',
                   }}
                 />
-                <div className="absolute bottom-1.5 left-1.5 right-1.5 sm:bottom-3 sm:left-3 sm:right-3">
-                  <h3 className="font-horizon text-[9.5px] min-[380px]:text-[11px] sm:text-sm font-black uppercase text-white leading-[1.15] break-words">
+                <div className="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3">
+                  <h3 className="font-horizon text-[11px] sm:text-sm font-bold uppercase text-white leading-[1.15] break-words">
                     {head.name}
                   </h3>
-                  <p className="text-[8px] min-[380px]:text-[9.5px] sm:text-[11px] text-[var(--color-primary-flame)] font-bold leading-[1.15] break-words mt-0.5">
+                  <p className="text-[9.5px] sm:text-[11px] text-[var(--color-primary-flame)] font-medium leading-[1.15] break-words mt-0.5">
                     {head.role}
                   </p>
                 </div>
@@ -446,17 +348,16 @@ export default function HomePage() {
 
       {/* =====================================================================
           SECTION 6: HIGHLIGHTS FROM LAST EDITION
-          ("Gallery Play is building a creative platform" Editorial + Image Trail)
+          - Desktop: Editorial statement + cursor photo trail
+          - Mobile: Clean horizontal swipe gallery
       ===================================================================== */}
       <EditorialHighlightsTrail photos={COLLAGE_NINE_PHOTOS} />
 
       {/* =====================================================================
-          SECTION 7: REGISTRATIONS OPEN NOW
-          ("Ready to Play at the Highest Level?" 50/50 Gallery Play Split)
+          SECTION 7: REGISTRATIONS OPEN NOW (50/50 Gallery Play Split)
       ===================================================================== */}
-      <section className="relative w-full grid grid-cols-1 lg:grid-cols-2 min-h-[640px] lg:min-h-[720px] bg-[#EAE7E1] overflow-hidden">
-        {/* Left 50%: High-Contrast Monochrome Action Photography */}
-        <div className="relative min-h-[320px] lg:min-h-full overflow-hidden bg-[#09090B]">
+      <section className="relative w-full grid grid-cols-1 lg:grid-cols-2 min-h-[580px] lg:min-h-[700px] bg-[#EAE7E1] overflow-hidden">
+        <div className="relative min-h-[280px] sm:min-h-[340px] lg:min-h-full overflow-hidden bg-[#09090B]">
           <img
             src="/assets/collage/collage-1.jpg"
             alt="FLAME Kurukshetra 2027 Championship"
@@ -470,12 +371,12 @@ export default function HomePage() {
                 'linear-gradient(180deg, rgba(9,9,11,0.2) 0%, rgba(9,9,11,0.68) 100%)',
             }}
           />
-          <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-white">
+          <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between text-white">
             <div>
               <span className="font-gp-mono text-[10px] text-[var(--color-primary-flame)] block">
                 19TH EDITION • CONTINGENT PORTAL LIVE
               </span>
-              <span className="font-gp-display text-2xl sm:text-3xl">
+              <span className="font-gp-display text-xl sm:text-3xl">
                 22ND–26TH JANUARY 2027
               </span>
             </div>
@@ -483,9 +384,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Right 50%: Light Stone Panel + Flame Thermal Glow + Monumental Stacked CTA */}
-        <div className="relative flex flex-col justify-center px-[7%] sm:px-14 lg:px-16 py-16 sm:py-20 bg-[#EAE7E1] text-[#09090B] overflow-hidden">
-          {/* Bottom-Right Subtle Flame Amber Glow */}
+        <div className="relative flex flex-col justify-center px-5 sm:px-14 lg:px-16 py-12 sm:py-20 bg-[#EAE7E1] text-[#09090B] overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full opacity-45 blur-[95px]"
@@ -496,11 +395,11 @@ export default function HomePage() {
           />
 
           <div className="relative z-10 max-w-xl">
-            <span className="font-gp-mono text-xs text-[var(--color-primary-flame)] block mb-4">
+            <span className="font-gp-mono text-[10px] sm:text-xs text-[var(--color-primary-flame)] block mb-3">
               CONTINGENT REGISTRATIONS OPEN
             </span>
 
-            <h2 className="font-gp-display text-[3rem] min-[390px]:text-[3.6rem] sm:text-[4.8rem] lg:text-[5.25rem] leading-[0.88] tracking-[-0.035em] text-[#09090B]">
+            <h2 className="font-gp-display text-[2.45rem] min-[390px]:text-[3rem] sm:text-[4.8rem] lg:text-[5.25rem] leading-[0.88] tracking-[-0.035em] text-[#09090B]">
               REGISTRATIONS
               <br />
               OPEN NOW
@@ -508,14 +407,14 @@ export default function HomePage() {
               FOR <span className="text-[var(--color-primary-flame)]">2027.</span>
             </h2>
 
-            <p className="mt-6 text-sm sm:text-base text-[#09090B]/75 font-normal leading-relaxed">
+            <p className="mt-5 text-xs sm:text-base text-[#09090B]/75 font-normal leading-relaxed">
               Secure your university&apos;s slot across Sports, Cultural, and Management Events. Register your contingent now and lock in priority campus hospitality.
             </p>
 
-            <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+            <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <Link
                 to="/register"
-                className="gp-btn gp-btn-dark w-full sm:w-auto min-w-[230px]"
+                className="gp-btn gp-btn-dark w-full sm:w-auto min-w-[220px] text-sm"
               >
                 <UserPlus className="w-4 h-4 shrink-0" />
                 <span>Register Your Contingent</span>
@@ -524,7 +423,7 @@ export default function HomePage() {
 
               <Link
                 to="/contact"
-                className="gp-btn border border-[#09090B]/30 text-[#09090B] hover:bg-[#09090B] hover:text-white w-full sm:w-auto"
+                className="gp-btn border border-[#09090B]/30 text-[#09090B] hover:bg-[#09090B] hover:text-white w-full sm:w-auto text-sm"
               >
                 <span>Contact Contingent Desk</span>
               </Link>

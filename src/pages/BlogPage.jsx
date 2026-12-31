@@ -40,30 +40,31 @@ export default function BlogPage() {
       {/* =========================================================================
            1. HERO BANNER
            ========================================================================= */}
-      <section className="relative w-full py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-white/10 bg-blueprint-grid">
+      <section className="relative w-full py-12 sm:py-16 px-[5%] border-b border-white/10 gp-arch-grid">
         <div className="max-w-5xl mx-auto flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-mono tracking-widest uppercase text-white/80 mb-4">
-            <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
-            <span>FESTIVAL CHRONICLES • INSIGHTS & TACTICAL ANALYSIS</span>
+          <div className="inline-flex items-center gap-2 rounded-[4px] border border-[var(--color-primary-flame)]/40 bg-[var(--color-primary-flame)]/10 px-4 py-1.5 text-xs font-gp-mono text-[var(--color-primary-flame)] mb-4">
+            <span className="h-2 w-2 rounded-full bg-[var(--color-primary-flame)] animate-pulse" />
+            <span>FESTIVAL CHRONICLES • INSIGHTS &amp; TACTICAL ANALYSIS</span>
           </div>
 
-          <h1 className="font-horizon text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white">
-            STORIES & <span className="text-amber-400">CHRONICLES</span>
+          <h1 className="font-gp-display text-4xl sm:text-6xl lg:text-7xl uppercase text-white leading-[0.9]">
+            STORIES &amp; <span className="text-[var(--color-primary-flame)]">CHRONICLES</span>
           </h1>
 
-          <p className="max-w-xl text-sm sm:text-base text-white/70 mt-3 leading-relaxed">
+          <p className="max-w-xl text-sm sm:text-base text-white/70 mt-4 leading-relaxed font-light">
             Behind-the-scenes engineering, tactical playbooks, athlete spotlights, and executive reflections from Kurukshetra 2027.
           </p>
 
           {/* Search Box */}
           <div className="relative w-full max-w-md mt-8">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
+            <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--color-primary-flame)]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search articles, guides, tactical playbooks..."
-              className="w-full rounded-xl border border-white/15 bg-white/5 py-2.5 pl-10 pr-4 text-xs sm:text-sm text-white placeholder-white/40 focus:outline-none focus:border-amber-400 transition"
+              style={{ paddingLeft: '1.85rem' }}
+              className="gp-input-underline"
             />
           </div>
         </div>
@@ -82,7 +83,7 @@ export default function BlogPage() {
               className={cn(
                 'rounded-xl px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition shrink-0 font-bold',
                 selectedTag === tag.id
-                  ? 'bg-amber-400 text-black shadow-[0_0_15px_rgba(251,191,36,0.5)]'
+                  ? 'bg-[var(--color-primary-flame)] text-white shadow-[0_0_15px_rgba(254,90,0,0.45)]'
                   : 'bg-white/5 text-white/70 hover:bg-white/10 border border-white/10'
               )}
             >
@@ -100,7 +101,7 @@ export default function BlogPage() {
         {filteredPosts.length > 0 && (
           <div
             onClick={() => setActiveStoryModal(filteredPosts[0])}
-            className="group cursor-pointer rounded-3xl border border-white/10 bg-white/[0.03] hover:border-amber-400/50 p-6 sm:p-10 transition flex flex-col lg:flex-row gap-8 items-center"
+            className="group cursor-pointer rounded-3xl border border-white/10 bg-white/[0.03] hover:border-[var(--color-primary-flame)]/50 p-6 sm:p-10 transition flex flex-col lg:flex-row gap-8 items-center"
           >
             <div className="relative w-full lg:w-1/2 aspect-[16/10] rounded-2xl overflow-hidden bg-black/50 shrink-0">
               <img
@@ -112,7 +113,7 @@ export default function BlogPage() {
                 }}
               />
               <div className="absolute top-3 left-3">
-                <span className="rounded-full bg-black/80 border border-white/20 backdrop-blur-md px-3 py-1 text-xs font-mono font-bold text-amber-400">
+                <span className="rounded-full bg-black/80 border border-white/20 backdrop-blur-md px-3 py-1 text-xs font-mono font-bold text-[var(--color-primary-flame)]">
                   FEATURED DISPATCH
                 </span>
               </div>
@@ -121,14 +122,14 @@ export default function BlogPage() {
             <div className="flex flex-col justify-between flex-1">
               <div>
                 <div className="flex items-center gap-3 text-xs font-mono text-white/50 mb-3">
-                  <span className="text-amber-400 font-bold">{filteredPosts[0].category}</span>
+                  <span className="text-[var(--color-primary-flame)] font-bold">{filteredPosts[0].category}</span>
                   <span>•</span>
                   <span>{filteredPosts[0].readTime}</span>
                   <span>•</span>
                   <span>{filteredPosts[0].date}</span>
                 </div>
 
-                <h2 className="font-horizon text-2xl sm:text-3xl font-black text-white group-hover:text-amber-400 transition leading-snug">
+                <h2 className="font-horizon text-2xl sm:text-3xl font-black text-white group-hover:text-[var(--color-primary-flame)] transition leading-snug">
                   {filteredPosts[0].title}
                 </h2>
 
@@ -153,7 +154,7 @@ export default function BlogPage() {
                   </div>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-amber-400 group-hover:underline">
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[var(--color-primary-flame)] group-hover:underline">
                   <span>Read Article</span>
                   <ArrowRight className="w-4 h-4" />
                 </span>
@@ -168,7 +169,7 @@ export default function BlogPage() {
             <div
               key={post.id}
               onClick={() => setActiveStoryModal(post)}
-              className="group cursor-pointer rounded-2xl border border-white/10 bg-white/[0.03] hover:border-amber-400/50 overflow-hidden transition flex flex-col justify-between"
+              className="group cursor-pointer rounded-2xl border border-white/10 bg-white/[0.03] hover:border-[var(--color-primary-flame)]/50 overflow-hidden transition flex flex-col justify-between"
             >
               <div className="relative aspect-[16/10] w-full bg-black/60 overflow-hidden">
                 <img
@@ -194,7 +195,7 @@ export default function BlogPage() {
                     <span>{post.date}</span>
                   </div>
 
-                  <h3 className="font-horizon text-lg font-bold text-white group-hover:text-amber-400 transition line-clamp-2">
+                  <h3 className="font-horizon text-lg font-bold text-white group-hover:text-[var(--color-primary-flame)] transition line-clamp-2">
                     {post.title}
                   </h3>
 
@@ -205,7 +206,7 @@ export default function BlogPage() {
 
                 <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
                   <span className="font-mono text-white/60 truncate">{post.author}</span>
-                  <span className="font-mono text-amber-400 font-bold group-hover:underline flex items-center gap-1 shrink-0">
+                  <span className="font-mono text-[var(--color-primary-flame)] font-bold group-hover:underline flex items-center gap-1 shrink-0">
                     <span>Read</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </span>
@@ -237,7 +238,7 @@ export default function BlogPage() {
             {/* Modal Top */}
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <div className="flex items-center gap-2 text-xs font-mono">
-                <span className="rounded-full bg-amber-400/20 text-amber-400 font-bold px-3 py-1 uppercase">
+                <span className="rounded-full bg-[var(--color-primary-flame)]/20 text-[var(--color-primary-flame)] font-bold px-3 py-1 uppercase">
                   {activeStoryModal.category}
                 </span>
                 <span className="text-white/50">•</span>
@@ -275,7 +276,7 @@ export default function BlogPage() {
             </h1>
 
             {/* Article Excerpt Callout */}
-            <div className="mt-4 p-4 rounded-xl border-l-2 border-amber-400 bg-white/[0.03] text-xs sm:text-sm text-white/80 italic leading-relaxed">
+            <div className="mt-4 p-4 rounded-xl border-l-2 border-[var(--color-primary-flame)] bg-white/[0.03] text-xs sm:text-sm text-white/80 italic leading-relaxed">
               {activeStoryModal.excerpt}
             </div>
 

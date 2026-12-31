@@ -300,7 +300,12 @@ export const CC_HEADS = [
   }
 ];
 
-export const COMMITTEE_HEADS = [...EC_MEMBERS, ...CC_HEADS];
+export const COMMITTEE_HEADS = [
+  ...EC_MEMBERS.filter((m) => m.id === 'HEAD-01'),
+  ...EC_MEMBERS.filter((m) => m.id === 'HEAD-02'),
+  ...EC_MEMBERS.filter((m) => m.id !== 'HEAD-01' && m.id !== 'HEAD-02'),
+  ...CC_HEADS,
+];
 
 // =========================================================================
 // 2. OFFICIAL EVENTS DATABASE
